@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172f2b">
+  <title>Калькулятор гипсокартона</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <div class="identity"><span class="mark" aria-hidden="true">ГК</span><span>Калькулятор гипсокартона</span></div>
+      <nav aria-label="Разделы"><a href="#workspace">Замеры</a><a href="#shopping">Закупка</a></nav>
+    </div>
+  </header>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div><h1>Калькулятор<br>гипсокартона</h1><p>Замерьте стены, перегородки и потолки. Получите раскрой и общую ведомость материалов.</p></div>
+      <div class="hero-drawing" aria-hidden="true"><div class="paper"><i></i><i></i><i></i><i></i><i></i><b></b></div></div>
+    </div>
+  </section>
+  <main class="wrap" id="workspace">
+    <div class="workspace-title"><div><h2>Конструкции объекта</h2><p id="saveStatus">Замеры сохраняются на устройстве</p></div><a class="button subtle" href="#shopping">К закупке ↓</a></div>
+    <div class="workspace">
+      <aside class="panel rail">
+        <div id="items"></div>
+        <button class="button primary add" data-action="add" type="button">＋ Добавить конструкцию</button>
+        <div id="typeChooser" class="type-menu" hidden></div>
+      </aside>
+      <section id="editor" class="panel editor" aria-label="Замеры и настройки"></section>
+    </div>
+    <section id="result" class="panel output" aria-label="Расчёт конструкции"></section>
+    <section id="shopping" class="panel output"></section>
+    <details class="panel output" id="method"><summary>Как посчитано</summary><div id="sources"></div></details>
+    <div class="snack" id="actionStatus" role="status" hidden></div>
+  </main>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
