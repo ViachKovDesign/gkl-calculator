@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172f2b">
+  <title>Калькулятор гипсокартона</title>
+  <style>
+*{box-sizing:border-box}
+:root{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#1b302b;background:#f2f4ef;line-height:1.5;--ink:#172f2b;--green:#237454;--muted:#526860;--line:#d9e3db;--soft:#e8f1e7;--white:#fff}
+body{margin:0}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+button,a,summary,select{touch-action:manipulation}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #407feb;outline-offset:3px}
+.wrap{max-width:1190px;margin:auto;padding:0 28px}
+.mast{background:var(--ink);color:white;border-bottom:1px solid #ffffff24}
+.mast-inner{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.identity{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.mark{background:#c8e798;color:#213a2f;border-radius:9px;padding:6px 7px;font-size:14px}
+nav{display:flex;gap:20px;font-size:14px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+.hero{background:var(--ink);color:white;overflow:hidden}
+.hero-inner{min-height:278px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:30px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(40px,6vw,70px);line-height:1.03;letter-spacing:-.065em;font-weight:750}
+.hero p{color:#d0e0d7;max-width:455px;margin-top:20px;font-size:16px}
+.hero-drawing{width:370px;display:flex;align-items:center;justify-content:center;flex:none;color:#8aac8b;opacity:.86}
+.paper{border:1px solid currentColor;width:258px;height:160px;position:relative;transform:skewY(-12deg);background:repeating-linear-gradient(0deg,transparent,transparent 19px,#8aac8b39 20px),repeating-linear-gradient(90deg,transparent,transparent 31px,#8aac8b39 32px);box-shadow:12px 12px 0 -1px #172f2b,12px 12px 0 0 #8aac8b83}
+.paper i{position:absolute;inset:9px auto 9px 20%;border-left:1px solid}.paper i:nth-child(2){left:40%}.paper i:nth-child(3){left:60%}.paper i:nth-child(4){left:80%}.paper i:nth-child(5){left:10px;right:10px;top:50%;bottom:auto;border-top:1px solid}
+.paper b{position:absolute;left:40%;top:50%;width:20%;height:50%;border:2px solid #c8e798;background:#172f2b}
+main{padding-bottom:44px!important}
+.workspace-title,.section-head,.editor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:13px;flex-wrap:wrap}
+.workspace-title{margin:32px 0 15px;align-items:center}.workspace-title p,.muted{color:var(--muted);font-size:14px}
+h2{font-size:26px;letter-spacing:-.035em;line-height:1.18}h3{font-size:18px;letter-spacing:-.012em}
+.workspace{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;min-width:0}
+.rail{padding:12px}.editor,.output{padding:22px}.output{margin-top:16px}
+.button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:white;padding:9px 13px;border-radius:9px;min-height:43px;font-weight:650;text-align:center;text-decoration:none;font-size:14px}
+.button:hover{border-color:var(--green)}.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover{background:#1e6248}.subtle{background:var(--soft)}.add{width:100%;margin-top:8px}.danger{color:#8f352e}
+.item{width:100%;display:block;text-align:left;background:white;border:1px solid var(--line);border-radius:10px;padding:11px;margin:0 0 7px;overflow-wrap:anywhere}
+.item small{display:block;color:var(--muted)}.item[aria-current=true]{background:var(--soft);border-color:#79ac90;font-weight:700}
+.type-menu{display:grid;gap:5px;margin-top:8px}
+.badge{display:inline-block;color:#246549;background:var(--soft);padding:3px 8px;border-radius:6px;font-size:13px;font-weight:700;margin-top:5px}
+.actions,.switch{display:flex;gap:7px;flex-wrap:wrap}.switch{margin:15px 0}.switch button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:650;min-width:0}
+label.check{flex-direction:row;align-items:center;min-height:44px}input[type=checkbox]{width:19px;min-height:19px}
+input,select,textarea{border:1px solid #b9cbc0;padding:8px 9px;background:#fcfdfa;border-radius:8px;min-height:43px;width:100%}
+.details-block,.opening{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+summary{cursor:pointer;font-weight:750;padding:4px 0}.editor-head .label-name{flex:1;min-width:190px}.label-name input{font-size:16px}
+.section-head{margin-bottom:12px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.metric{background:#f2f6f1;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column}
+.metric strong{font-size:clamp(17px,3vw,26px);overflow-wrap:anywhere}.metric span{font-size:12px;color:var(--muted)}
+.notice{background:#fff3dd;border:1px solid #eac992;border-radius:9px;padding:10px 14px;color:#5c400f;margin:10px 0}
+.notice ul{margin:5px 0;padding-left:20px}.note{color:var(--muted);margin:9px 0;font-size:14px}
+.table-wrap{overflow:auto;max-width:100%;margin:10px 0 14px}table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;background:#f3f7f3}td:first-child{min-width:165px}td:not(:first-child){white-space:nowrap}
+.cut-table td:first-child{min-width:90px}.cut-table td:nth-child(2){white-space:normal;min-width:180px}.cut-table li{margin-bottom:5px}.cut-table ul{margin:0;padding-left:16px}
+.drawing{margin:12px 0;padding:8px;border:1px solid var(--line);border-radius:10px;background:#f5f8f3;display:grid;place-items:center}
+.drawing svg{width:100%;max-height:400px;display:block}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend b{color:var(--ink)}.swatch{display:inline-block;width:9px;height:9px;margin-right:4px;border-radius:3px}
+.snack{position:fixed;bottom:15px;right:15px;background:var(--ink);color:white;z-index:3;border-radius:10px;padding:12px 16px;max-width:calc(100vw - 30px)}
+#sources li{margin:5px 0}#sources a{color:#1b6a4e}
+@media(max-width:820px){.workspace{grid-template-columns:210px minmax(0,1fr)}.hero-drawing{width:290px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.wrap{padding-inline:13px}.mast-inner{min-height:55px}.identity{font-size:12px}nav{gap:9px;font-size:12px}.hero-inner{min-height:0;padding-block:27px}.hero-drawing{display:none}.hero p{margin-top:11px;font-size:14px}.workspace{grid-template-columns:1fr;gap:10px}.editor,.output{padding:13px}.workspace-title{margin-top:20px}h2{font-size:21px}.actions .button{padding-inline:9px}.metrics{gap:5px}.metric{padding:7px}.table-wrap{margin-inline:-3px}}
+@media print{body{background:white}.wrap{max-width:none;padding:0}.mast,.hero,.workspace,.workspace-title,#method,.actions,.switch,.snack{display:none!important}.panel{border:0;padding:0}.notice{color:#332500}.table-wrap{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}.drawing{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <div class="identity"><span class="mark" aria-hidden="true">ГК</span><span>Калькулятор гипсокартона</span></div>
+      <nav aria-label="Разделы"><a href="#workspace">Замеры</a><a href="#shopping">Закупка</a></nav>
+    </div>
+  </header>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div><h1>Калькулятор<br>гипсокартона</h1><p>Замерьте стены, перегородки и потолки. Получите раскрой и общую ведомость материалов.</p></div>
+      <div class="hero-drawing" aria-hidden="true"><div class="paper"><i></i><i></i><i></i><i></i><i></i><b></b></div></div>
+    </div>
+  </section>
+  <main class="wrap" id="workspace">
+    <div class="workspace-title"><div><h2>Конструкции объекта</h2><p id="saveStatus">Замеры сохраняются на устройстве</p></div><a class="button subtle" href="#shopping">К закупке ↓</a></div>
+    <div class="workspace">
+      <aside class="panel rail">
+        <div id="items"></div>
+        <button class="button primary add" data-action="add" type="button">＋ Добавить конструкцию</button>
+        <div id="typeChooser" class="type-menu" hidden></div>
+      </aside>
+      <section id="editor" class="panel editor" aria-label="Замеры и настройки"></section>
+    </div>
+    <section id="result" class="panel output" aria-label="Расчёт конструкции"></section>
+    <section id="shopping" class="panel output"></section>
+    <details class="panel output" id="method"><summary>Как посчитано</summary><div id="sources"></div></details>
+    <div class="snack" id="actionStatus" role="status" hidden></div>
+  </main>
+  <script>
+(() => {
+  // calculator:cut.js
+  function divide(total, max, offset = 0) {
+    const cuts2 = [0];
+    if (offset > 0 && offset < total)
+      cuts2.push(offset);
+    while (cuts2.at(-1) + max < total)
+      cuts2.push(cuts2.at(-1) + max);
+    cuts2.push(total);
+    return cuts2;
+  }
+  function centered(total, step, edge) {
+    if (total <= 2 * edge)
+      return [total / 2];
+    const span = total - 2 * edge;
+    const count = Math.ceil(span / step);
+    return Array.from({ length: count + 1 }, (_, index) => edge + Math.round(index * span / count));
+  }
+  function intersect(a, b) {
+    const x = Math.max(a.x, b.x), y = Math.max(a.y, b.y);
+    const w = Math.min(a.x + a.w, b.x + b.w) - x, h = Math.min(a.y + a.h, b.y + b.h) - y;
+    return w > 0 && h > 0 ? { x, y, w, h } : void 0;
+  }
+  function packProfiles(pieces) {
+    const bins = [];
+    const ordered = [...pieces].sort((a, b) => b.length - a.length);
+    for (const piece of ordered) {
+      if (piece.length > piece.stock || piece.length <= 0)
+        throw new RangeError(piece.id);
+      let best;
+      for (const bin of bins) {
+        if (bin.stock !== piece.stock || bin.material !== piece.material || bin.free < piece.length)
+          continue;
+        if (!best || bin.free < best.free)
+          best = bin;
+      }
+      if (!best) {
+        best = { number: bins.length + 1, material: piece.material, stock: piece.stock, cuts: [], free: piece.stock };
+        bins.push(best);
+      }
+      best.cuts.push(piece);
+      best.free -= piece.length;
+    }
+    return bins;
+  }
+  function packSheets(pieces) {
+    const bins = [];
+    const ordered = [...pieces].sort((a, b) => b.w * b.h - a.w * a.h);
+    for (const piece of ordered) {
+      const width = piece.across ? piece.h : piece.w;
+      const height = piece.across ? piece.w : piece.h;
+      if (width > 1200 || height > piece.stock)
+        throw new RangeError(piece.id);
+      let best;
+      for (const bin2 of bins) {
+        if (bin2.stock !== piece.stock)
+          continue;
+        for (const free2 of bin2.free) {
+          if (free2.w < width || free2.h < height)
+            continue;
+          const waste = free2.w * free2.h - width * height;
+          if (!best || waste < best.waste)
+            best = { bin: bin2, free: free2, waste };
+        }
+      }
+      if (!best) {
+        const free2 = { x: 0, y: 0, w: 1200, h: piece.stock };
+        const bin2 = { number: bins.length + 1, stock: piece.stock, cuts: [], free: [free2] };
+        bins.push(bin2);
+        best = { bin: bin2, free: free2, waste: 0 };
+      }
+      const { bin, free } = best;
+      const box = { x: free.x, y: free.y, w: width, h: height };
+      const factory = [box.x === 0 ? "\u043B\u0435\u0432\u0430\u044F" : "", box.x + width === 1200 ? "\u043F\u0440\u0430\u0432\u0430\u044F" : ""].filter(Boolean);
+      bin.cuts.push({ piece, box, factory });
+      bin.free.splice(bin.free.indexOf(free), 1);
+      if (free.w > width)
+        bin.free.push({ x: free.x + width, y: free.y, w: free.w - width, h: height });
+      if (free.h > height)
+        bin.free.push({ x: free.x, y: free.y + height, w: free.w, h: free.h - height });
+      for (const notch of piece.notches) {
+        const relativeX = notch.x - piece.x, relativeY = notch.y - piece.y;
+        const spare = piece.across ? { x: box.x + relativeY, y: box.y + relativeX, w: notch.h, h: notch.w } : { x: box.x + relativeX, y: box.y + relativeY, w: notch.w, h: notch.h };
+        if (spare.w >= 100 && spare.h >= 100)
+          bin.free.push(spare);
+      }
+    }
+    return bins;
+  }
+
+  // calculator:model.js
+  var defaultSettings = { tapeRoll: "30", screwPack: "100", anchorPack: "50", fittingPack: "1" };
+  var kinds = { lining: "\u041E\u0431\u043B\u0438\u0446\u043E\u0432\u043A\u0430 \u0441\u0442\u0435\u043D\u044B", partition: "\u041F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0430", ceiling: "\u041F\u043E\u0434\u0432\u0435\u0441\u043D\u043E\u0439 \u043F\u043E\u0442\u043E\u043B\u043E\u043A" };
+  function makeInput(kind, id = globalThis.crypto.randomUUID()) {
+    const mount = { support: "concrete", fixing: "anchor" };
+    return {
+      id,
+      name: kinds[kind],
+      kind,
+      mode: "measure",
+      widthMode: "length",
+      length: kind === "ceiling" ? "4" : "4,8",
+      height: "2,5",
+      width: "3",
+      area: "12",
+      layers: 1,
+      board: 2500,
+      guide: 3e3,
+      stud: 3e3,
+      ceilingStock: 3e3,
+      section: 75,
+      step: 600,
+      left: "wall",
+      right: "wall",
+      openings: [],
+      mounts: { floor: { ...mount }, top: { ...mount }, left: { ...mount }, right: { ...mount } },
+      slab: "concrete",
+      drop: "470",
+      extra: "0",
+      topLength: "",
+      topMin: "",
+      topMax: ""
+    };
+  }
+  var system = (input) => input.kind === "ceiling" ? input.layers === 2 ? "\u041F 112.2" : "\u041F 112.1" : input.kind === "partition" ? input.layers === 2 ? "\u0421 112" : "\u0421 111" : input.layers === 2 ? "\u0421 626" : "\u0421 625";
+  function decimal(value) {
+    const normalized = value.trim().replace(",", ".");
+    return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized) ? Number(normalized) : NaN;
+  }
+  var mm = (value) => Math.round(decimal(value) * 1e3);
+  var valid = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
+  var format = (value, digits = 2) => value.toLocaleString("ru-RU", { maximumFractionDigits: digits });
+
+  // calculator:rules.js
+  var sources = {
+    facing: ["\u0421 61 \xB7 21.03.2024", "https://www.knauf.ru/upload/iblock/b9d/yben0d1xz643kgvl7hsbhlwp120q2rcq/15_IL_C61_Oblitsovka_sten_KNAUF_listami_21_03_2024_v01_Preview.pdf"],
+    facingNodes: ["\u0410\u043B\u044C\u0431\u043E\u043C \u043E\u0431\u043B\u0438\u0446\u043E\u0432\u043E\u043A \xB7 26.02.2025, \u0442\u0430\u0431\u043B\u0438\u0446\u0430 \u0432\u044B\u0441\u043E\u0442 \u0438 \u0443\u0437\u043B\u044B \u0421 625 / \u0421 626", "https://www.knauf.ru/upload/iblock/89e/mwppvvllfaoda9tf2601ng1cyyjdbwgx/102_0007-Albom-RCH-_Oblitsovka-poelementnoy-sborki-iz-KNAUF_listov_-_26_02_2025_-v01-Preview.pdf"],
+    partition: ["\u0410\u043B\u044C\u0431\u043E\u043C \u043F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043E\u043A \xB7 06.03.2023, \u0442\u0430\u0431\u043B. 13, \u0440\u0430\u0437\u0434\u0435\u043B\u044B 8.3\u20138.6 \u0438 \u0434\u0432\u0435\u0440\u043D\u044B\u0435 \u0443\u0437\u043B\u044B", "https://www.knauf.ru/upload/for_content/promo/102_0004-Albom-RCH-_Peregorodki-iz-KNAUF_listov_-_06_03_2023_-v11-Previe....pdf"],
+    ceiling: ["\u0410\u043B\u044C\u0431\u043E\u043C \u043F\u043E\u0442\u043E\u043B\u043A\u043E\u0432 \xB7 18.02.2025, \u0442\u0430\u0431\u043B. 16, \u043B\u0438\u0441\u0442\u044B \u041F 112.1 \u0438 \u041F 112.2", "https://www.knauf.ru/upload/iblock/16e/8h7c3z35upmxuw098s9cc2f9lnxpedfg/102_0003-Albom-RCH-_Potolki-iz-KNAUF_listov-i-KNAUF_superlistov_-_18_02_2025_-v01-Preview.pdf#page=32"],
+    catalog: ["\u041E\u0431\u043B\u0438\u0446\u043E\u0432\u043A\u0438 \u0421 61 \xB7 \u041A\u043E\u043C\u043F\u043B\u0435\u043A\u0442\u043D\u044B\u0435 \u0441\u0438\u0441\u0442\u0435\u043C\u044B, 07.04.2025, \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0430 PDF 53", "https://www.knauf.ru/upload/iblock/dad/6az63tnycolnyrldufi2uzm96e2teyxy/Katalog-KS-KNAUF-_07_04_2025_-v02-Preview.pdf#page=53"],
+    partitionNorm: ["\u041F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0438 \u0421 11 \xB7 \u041A\u043E\u043C\u043F\u043B\u0435\u043A\u0442\u043D\u044B\u0435 \u0441\u0438\u0441\u0442\u0435\u043C\u044B, 07.04.2025, \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0430 PDF 81", "https://www.knauf.ru/upload/iblock/dad/6az63tnycolnyrldufi2uzm96e2teyxy/Katalog-KS-KNAUF-_07_04_2025_-v02-Preview.pdf#page=81"],
+    nonius: ["\u0412\u0435\u0440\u0445\u043D\u044F\u044F \u0447\u0430\u0441\u0442\u044C \u043D\u043E\u043D\u0438\u0443\u0441-\u043F\u043E\u0434\u0432\u0435\u0441\u0430 \xB7 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430 \u041A\u041D\u0410\u0423\u0424, \u0434\u0438\u0430\u043F\u0430\u0437\u043E\u043D \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u043E\u0432\u043A\u0438", "https://www.knauf.ru/catalog/komplektuyushchie/podvesy-soediniteli-udliniteli/podvesy/nonius-podves/knauf-nonius-podves-verkhnyaya-chast/"],
+    anchor: ["\u0410\u043D\u043A\u0435\u0440-\u043A\u043B\u0438\u043D \xB7 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430 \u041A\u041D\u0410\u0423\u0424, 6\xD740 \u0438 \u043E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u044F", "https://www.knauf.ru/catalog/krepyezhnye-izdeliya/ankery/knauf-anker-klin/"]
+  };
+  function ceilingGrid(layers, extra) {
+    const mass = 3.2 + 10.2 * layers + extra;
+    const loadClass = mass <= 15 ? 0 : mass <= 30 ? 1 : mass <= 50 ? 2 : -1;
+    const hangerStep = [1050, 800, 700][loadClass];
+    return hangerStep ? {
+      mass,
+      mainStep: 800,
+      carrierStep: 500,
+      hangerStep,
+      mainEdge: 100,
+      carrierEdge: 100,
+      hangerEdge: 150
+    } : void 0;
+  }
+  function noniusTop(drop, layers, verifiedLength = 0, min = 0, max = 0) {
+    const clearance = drop - 2 * 27 - 12.5 * layers;
+    if (verifiedLength >= 200 && verifiedLength <= 1e3 && verifiedLength % 100 === 0 && min > 0 && max >= min && clearance >= min && clearance <= max) {
+      return { clearance, length: verifiedLength };
+    }
+    return { clearance, length: clearance >= 350 && clearance <= 450 ? 400 : 0 };
+  }
+  function wallHeightLimit(kind, layers, section, step) {
+    if (kind === "lining" && layers === 1 && section === 50)
+      return 0;
+    return kind === "partition" && layers === 1 && section === 50 && step === 600 ? 2750 : 3010;
+  }
+  function doorUA(width, weight, section) {
+    if (weight <= 0 || width > 1510)
+      return void 0;
+    const limits = width <= 1010 ? [50, 75, 100] : width <= 1260 ? [50, 60, 80] : [50, 50, 65];
+    return weight <= limits[[50, 75, 100].indexOf(section)];
+  }
+  var fastenerSteps = { wallFinal: 250, wallFirst: 750, ceilingFinal: 150, ceilingFirst: 500, boundary: 1e3 };
+  var norms = {
+    "\u0421 625": { board: 1, rail: 0.7, stud: 2, tape: 1.2, tn25: 14, tn35: 0 },
+    "\u0421 626": { board: 2, rail: 0.7, stud: 2, tape: 1.2, tn25: 6, tn35: 14 },
+    "\u0421 111": { board: 2, rail: 0.7, stud: 2, tape: 1.2, tn25: 29, tn35: 0 },
+    "\u0421 112": { board: 4, rail: 0.7, stud: 2, tape: 1.2, tn25: 13, tn35: 29 }
+  };
+
+  // calculator:calc.js
+  var boardName = (stock) => "\u041A\u041D\u0410\u0423\u0424-\u043B\u0438\u0441\u0442 \u0413\u0421\u041F-\u0410 " + stock + " \xD7 1200 \xD7 12,5 \u043C\u043C";
+  var screwName = (size) => "\u0428\u0443\u0440\u0443\u043F \u041A\u041D\u0410\u0423\u0424 TN 3,5 \xD7 " + size + " \u043C\u043C";
+  var anchorName = "\u0410\u043D\u043A\u0435\u0440-\u043A\u043B\u0438\u043D \u041A\u041D\u0410\u0423\u0424 6 \xD7 40 \u043C\u043C";
+  var ceil = (value) => Math.ceil(Number(value.toFixed(8)));
+  var squareMetres = (w, h) => w * h / 1e6;
+  var round = (n) => Number(n.toFixed(6));
+  var tapeName = (section) => "\u0423\u043F\u043B\u043E\u0442\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u0430\u044F \u043B\u0435\u043D\u0442\u0430 \u041A\u041D\u0410\u0423\u0424-\u0414\u0438\u0445\u0442\u0443\u043D\u0433\u0441\u0431\u0430\u043D\u0434 " + ({ 50: 50, 75: 70, 100: 95 }[section] ?? section) + " \u043C\u043C";
+  var material = (input, type) => "\u041A\u041D\u0410\u0423\u0424-\u043F\u0440\u043E\u0444\u0438\u043B\u044C " + type + " " + input.section + " \xD7 " + (type === "\u041F\u041D" || type === "UA" ? 40 : 50) + " \xD7 " + (type === "UA" ? "2" : "0,6") + " \u043C\u043C";
+  var pp = "\u041A\u041D\u0410\u0423\u0424-\u043F\u0440\u043E\u0444\u0438\u043B\u044C \u041F\u041F 60 \xD7 27 \xD7 0,6 \u043C\u043C";
+  var twoLevel = "\u0414\u0432\u0443\u0445\u0443\u0440\u043E\u0432\u043D\u0435\u0432\u044B\u0439 \u0441\u043E\u0435\u0434\u0438\u043D\u0438\u0442\u0435\u043B\u044C \u041A\u041D\u0410\u0423\u0424 \u041F\u041F 60 \xD7 27";
+  var coupler = "\u041F\u0440\u043E\u0434\u043E\u043B\u044C\u043D\u044B\u0439 \u0441\u043E\u0435\u0434\u0438\u043D\u0438\u0442\u0435\u043B\u044C \u041A\u041D\u0410\u0423\u0424 \u041F\u041F 60 \xD7 27";
+  var bottomNonius = "\u041D\u0438\u0436\u043D\u044F\u044F \u0447\u0430\u0441\u0442\u044C \u043D\u043E\u043D\u0438\u0443\u0441-\u043F\u043E\u0434\u0432\u0435\u0441\u0430 \u041A\u041D\u0410\u0423\u0424 \u0434\u043B\u044F \u041F\u041F 60 \xD7 27";
+  var pin = "\u041D\u043E\u043D\u0438\u0443\u0441-\u0448\u043F\u043B\u0438\u043D\u0442 \u041A\u041D\u0410\u0423\u0424";
+  var ln = "\u0428\u0443\u0440\u0443\u043F \u041A\u041D\u0410\u0423\u0424 LN 3,5 \xD7 9 \u043C\u043C";
+  var positions = ["\u041F\u043E\u043B", "\u041F\u043E\u0442\u043E\u043B\u043E\u043A", "\u041B\u0435\u0432\u0430\u044F \u0441\u0442\u0435\u043D\u0430", "\u041F\u0440\u0430\u0432\u0430\u044F \u0441\u0442\u0435\u043D\u0430"];
+  var mountKeys = ["floor", "top", "left", "right"];
+  function row(out, label, qty, unit = "\u0448\u0442.", pack) {
+    if (qty > 0)
+      out.supplies.push({ label, qty, unit, pack });
+  }
+  function issue(out, message) {
+    if (!out.issues.includes(message))
+      out.issues.push(message);
+  }
+  function profile(out, name, stock, length, description) {
+    if (length <= 0)
+      return;
+    if (length > stock) {
+      issue(out, description + ": \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u0446\u0435\u043B\u044C\u043D\u044B\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C \u0434\u043B\u0438\u043D\u043E\u0439 " + length + " \u043C\u043C. \u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0437\u0430\u0433\u043E\u0442\u043E\u0432\u043A\u0443 \u043D\u0435 \u043A\u043E\u0440\u043E\u0447\u0435 \u044D\u0442\u043E\u0439 \u0434\u0435\u0442\u0430\u043B\u0438 \u0438\u043B\u0438 \u0437\u0430\u0434\u0430\u0439\u0442\u0435 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0439 \u043F\u0440\u043E\u0435\u043A\u0442 \u0441\u0442\u044B\u043A\u0430.");
+      return;
+    }
+    out.profiles.push({ owner: out.input.id, id: out.input.name + " \xB7 \u041F" + (out.profiles.length + 1) + " " + description, material: name, stock, length });
+  }
+  function board(out, box, face, layer, across = false, holes = out.holes) {
+    const notches = holes.map((hole) => intersect(box, hole)).filter((part) => !!part);
+    if (notches.reduce((sum, part) => sum + part.w * part.h, 0) >= box.w * box.h)
+      return;
+    out.sheets.push({
+      ...box,
+      id: out.input.name + " \xB7 \u041B" + (out.sheets.length + 1),
+      owner: out.input.id,
+      face,
+      layer,
+      stock: out.input.board,
+      across,
+      notches
+    });
+  }
+  function screwLine(length, max, inset) {
+    const span = length - 2 * inset;
+    return span > 0 ? ceil(span / max) + 1 : 1;
+  }
+  function fixing(out, label, mount, points, overhead = false) {
+    if (!points)
+      return;
+    out.stats[label + " \xB7 \u0442\u043E\u0447\u043A\u0438 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F"] = points;
+    if (mount.fixing === "gun") {
+      issue(out, label + ": " + points + " \u0442\u043E\u0447\u0435\u043A. \u0414\u043B\u044F \u043C\u043E\u043D\u0442\u0430\u0436\u043D\u043E\u0433\u043E \u043F\u0438\u0441\u0442\u043E\u043B\u0435\u0442\u0430 \u043D\u0443\u0436\u043D\u044B \u043C\u043E\u0434\u0435\u043B\u044C \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u0430 \u0438 \u0433\u0432\u043E\u0437\u0434\u044F, \u0442\u043E\u043B\u0449\u0438\u043D\u0430 \u0438 \u043A\u043B\u0430\u0441\u0441 \u043E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u044F \u0438 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435 \u043D\u0430 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u0432 \u044D\u0442\u043E\u043C \u0443\u0437\u043B\u0435.");
+    } else if (overhead && mount.support === "concrete") {
+      row(out, anchorName, points, "\u0448\u0442.", "anchorPack");
+    } else if (!overhead && (mount.support === "concrete" || mount.support === "solidBrick")) {
+      row(out, "\u0414\u044E\u0431\u0435\u043B\u044C-\u0433\u0432\u043E\u0437\u0434\u044C \u041A\u041D\u0410\u0423\u0424 6 \xD7 40 \u043C\u043C", points, "\u0448\u0442.", "anchorPack");
+    } else {
+      issue(out, label + ": " + points + " \u0442\u043E\u0447\u0435\u043A. \u0422\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u043F\u0440\u043E\u0435\u043A\u0442\u043D\u044B\u0439 \u043F\u043E\u0434\u0431\u043E\u0440 \u043A\u0440\u0435\u043F\u0435\u0436\u0430 \u043F\u043E \u0442\u0438\u043F\u0443 \u0438 \u0442\u043E\u043B\u0449\u0438\u043D\u0435 \u043E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u044F.");
+    }
+  }
+  function quick(out) {
+    const input = out.input;
+    const area = decimal(input.area);
+    if (!valid(area, 0.01, 1e3)) {
+      issue(out, "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043F\u043B\u043E\u0449\u0430\u0434\u044C \u043E\u0442 0,01 \u0434\u043E 1000 \u043C\xB2.");
+      return;
+    }
+    out.area = out.net = area;
+    out.skin = area * input.layers * (input.kind === "partition" ? 2 : 1);
+    row(out, boardName(input.board), out.skin / squareMetres(1200, input.board));
+    if (input.kind === "ceiling") {
+      row(out, pp + " \xB7 " + input.ceilingStock + " \u043C\u043C", area * 3.2 / (input.ceilingStock / 1e3));
+      row(out, twoLevel, area * 2.3, "\u0448\u0442.", "fittingPack");
+      row(out, coupler, area * 0.6, "\u0448\u0442.", "fittingPack");
+      row(out, bottomNonius, area * 1.3, "\u0448\u0442.", "fittingPack");
+      row(out, pin, area * 2.6, "\u0448\u0442.", "fittingPack");
+      row(out, screwName(25), area * (input.layers === 2 ? 9 : 17), "\u0448\u0442.", "screwPack");
+      row(out, screwName(35), area * (input.layers === 2 ? 17 : 0), "\u0448\u0442.", "screwPack");
+      out.stats["\u041E\u0440\u0438\u0435\u043D\u0442\u0438\u0440 \u043F\u043E \u0442\u043E\u0447\u043A\u0430\u043C \u043F\u043E\u0434\u0432\u0435\u0441\u0430"] = round(area * 1.3);
+      out.notes.push("\u041D\u043E\u0440\u043C\u044B \u0442\u0430\u0431\u043B\u0438\u0446\u044B 16 \u0434\u043B\u044F \u043F\u043E\u0432\u0435\u0440\u0445\u043D\u043E\u0441\u0442\u0438 10 \xD7 10 \u043C. \u041D\u0443\u0436\u043D\u044B \u0434\u043B\u0438\u043D\u0430, \u0448\u0438\u0440\u0438\u043D\u0430, \u043E\u043F\u0443\u0441\u043A\u0430\u043D\u0438\u0435, \u043D\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0438 \u043E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u0434\u043B\u044F \u0440\u0430\u0441\u043A\u0440\u043E\u044F, \u0432\u044B\u0431\u043E\u0440\u0430 \u0430\u043D\u043A\u0435\u0440\u0430, \u0432\u0435\u0440\u0445\u043D\u0435\u0439 \u0447\u0430\u0441\u0442\u0438 \u043D\u043E\u043D\u0438\u0443\u0441\u0430 \u0438 \u0440\u0430\u0441\u0447\u0451\u0442\u0430 \u043B\u0435\u043D\u0442\u044B.");
+    } else {
+      const norm = norms[out.code];
+      const standard = input.step === 600 && input.left === "wall" && input.right === "wall" && !!wallHeightLimit(input.kind, input.layers, input.section, input.step);
+      if (standard) {
+        row(out, material(input, "\u041F\u041D") + " \xB7 " + input.guide + " \u043C\u043C", area * norm.rail / (input.guide / 1e3));
+        row(out, material(input, "\u041F\u0421") + " \xB7 " + input.stud + " \u043C\u043C", area * norm.stud / (input.stud / 1e3));
+        row(out, tapeName(input.section), area * norm.tape, "\u043C", "tapeRoll");
+        row(out, screwName(25), area * norm.tn25, "\u0448\u0442.", "screwPack");
+        row(out, screwName(35), area * norm.tn35, "\u0448\u0442.", "screwPack");
+      } else {
+        issue(out, "\u041D\u043E\u0440\u043C\u044B \u043A\u0430\u0440\u043A\u0430\u0441\u0430, \u043B\u0435\u043D\u0442\u044B \u0438 \u043A\u0440\u0435\u043F\u0435\u0436\u0430 \u043E\u0442\u043D\u043E\u0441\u044F\u0442\u0441\u044F \u043A \u0431\u0430\u0437\u043E\u0432\u043E\u0439 \u0441\u0445\u0435\u043C\u0435. \u0414\u043B\u044F \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E \u0448\u0430\u0433\u0430, \u0441\u0435\u0447\u0435\u043D\u0438\u044F \u0438\u043B\u0438 \u0441\u0432\u043E\u0431\u043E\u0434\u043D\u043E\u0433\u043E \u043A\u0440\u0430\u044F \u043D\u0443\u0436\u043D\u044B \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u0438 \u0443\u0437\u0435\u043B \u043F\u0440\u0438\u043C\u044B\u043A\u0430\u043D\u0438\u044F.");
+      }
+      out.notes.push("\u041D\u043E\u0440\u043C\u044B \u0421 61 / \u0421 11 \u0434\u043B\u044F \u043F\u043B\u043E\u0441\u043A\u043E\u0441\u0442\u0438 4 \xD7 2,75 \u043C \u0431\u0435\u0437 \u043F\u0440\u043E\u0451\u043C\u043E\u0432. \u0414\u043B\u044F \u0440\u0430\u0441\u043A\u0440\u043E\u044F \u0438 \u043A\u0440\u0435\u043F\u0435\u0436\u0430 \u043D\u0443\u0436\u043D\u044B \u0434\u043B\u0438\u043D\u0430, \u0432\u044B\u0441\u043E\u0442\u0430, \u043E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u044F \u0438 \u043A\u043E\u043E\u0440\u0434\u0438\u043D\u0430\u0442\u044B \u043F\u0440\u043E\u0451\u043C\u043E\u0432.");
+    }
+    issue(out, "\u041F\u0440\u0435\u0434\u0432\u0430\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u0430\u044F \u043E\u0446\u0435\u043D\u043A\u0430 \u043F\u043E \u043F\u043B\u043E\u0449\u0430\u0434\u0438. \u041A \u0437\u0430\u043A\u0443\u043F\u043A\u0435 \u043F\u043E \u044D\u0442\u043E\u043C\u0443 \u043E\u0440\u0438\u0435\u043D\u0442\u0438\u0440\u0443 \u043F\u043E\u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u0443\u0442\u043E\u0447\u043D\u0435\u043D\u0438\u0435 \u043F\u043E \u0437\u0430\u043C\u0435\u0440\u0430\u043C.");
+  }
+  function readOpenings(out) {
+    const { input, width, height } = out;
+    return input.openings.flatMap((opening, index) => {
+      const box = { x: mm(opening.x), y: opening.type === "door" ? 0 : mm(opening.bottom), w: mm(opening.width), h: mm(opening.height) };
+      const label = (opening.type === "door" ? "\u0414\u0432\u0435\u0440\u044C" : "\u041E\u043A\u043D\u043E") + " " + (index + 1);
+      if (!valid(box.x, 1, width) || !valid(box.y, opening.type === "door" ? 0 : 1, height) || !valid(box.w, 100, width) || !valid(box.h, 100, height) || box.x + box.w >= width || box.y + box.h >= height || out.holes.some((hole) => intersect(box, hole))) {
+        issue(out, label + ": \u043F\u0440\u043E\u0451\u043C \u0432\u044B\u0445\u043E\u0434\u0438\u0442 \u0437\u0430 \u043F\u043B\u043E\u0441\u043A\u043E\u0441\u0442\u044C, \u043F\u0435\u0440\u0435\u0441\u0435\u043A\u0430\u0435\u0442\u0441\u044F \u0441 \u0434\u0440\u0443\u0433\u0438\u043C \u043F\u0440\u043E\u0451\u043C\u043E\u043C \u0438\u043B\u0438 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043D\u0435\u0432\u0435\u0440\u043D\u044B.");
+        return [];
+      }
+      out.holes.push(box);
+      return [{ opening, box, label }];
+    });
+  }
+  function seamPositions(total, interval, offset, holes, horizontal = false) {
+    const desired = divide(total, interval, offset);
+    const edges = holes.flatMap((hole) => horizontal ? [hole.y, hole.y + hole.h] : [hole.x, hole.x + hole.w]).filter((edge) => edge > 0);
+    const allowed = (value) => edges.every((edge) => Math.abs(edge - value) >= 150);
+    if (desired.slice(1, -1).every(allowed))
+      return desired;
+    const coordinates = /* @__PURE__ */ new Set([0, total, ...desired.filter(allowed)]);
+    for (const edge of edges)
+      for (const value of [edge - 150, edge + 150]) {
+        if (value > 0 && value < total && allowed(value))
+          coordinates.add(value);
+      }
+    for (let value = 100; value < total; value += 100)
+      if (allowed(value))
+        coordinates.add(value);
+    const sorted = [...coordinates].sort((a, b) => a - b);
+    const path = /* @__PURE__ */ new Map([[0, { cost: 0, prev: 0 }]]);
+    for (let i = 1; i < sorted.length; i++) {
+      const x = sorted[i];
+      const nearest = Math.min(...desired.map((value) => Math.abs(x - value)));
+      for (let j = i - 1; j >= 0; j--) {
+        const from = sorted[j], length = x - from;
+        if (length > interval)
+          break;
+        const previous = path.get(from);
+        if (!previous || length < 75)
+          continue;
+        const cost = previous.cost + 1e4 + nearest + (length < 200 ? 300 : 0);
+        if (cost < (path.get(x)?.cost ?? Infinity))
+          path.set(x, { cost, prev: from });
+      }
+    }
+    if (!path.has(total))
+      return desired;
+    const seams = [total];
+    while (seams.at(-1) > 0)
+      seams.push(path.get(seams.at(-1)).prev);
+    return seams.reverse();
+  }
+  function wall(out) {
+    const { input, width: w, height: h } = out;
+    const openings = readOpenings(out);
+    const sides = input.kind === "partition" ? 2 : 1;
+    out.net = out.area - out.holes.reduce((sum, b) => sum + squareMetres(b.w, b.h), 0);
+    out.skin = out.net * input.layers * sides;
+    const limit = wallHeightLimit(input.kind, input.layers, input.section, input.step);
+    if (!limit || h > limit) {
+      issue(out, limit ? "\u0412\u044B\u0441\u043E\u0442\u0430 \u043F\u0440\u0435\u0432\u044B\u0448\u0430\u0435\u0442 \u043F\u0440\u0435\u0434\u0435\u043B \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u043C\u043E\u0439 \u0441\u0445\u0435\u043C\u044B \u0441 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u043C \u041F\u0421 (" + limit + " \u043C\u043C)." : "\u0414\u043B\u044F \u0421 625 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u041F\u0421/\u041F\u041D 75 \u0438\u043B\u0438 100 \u043C\u043C \u043F\u043E \u0430\u043B\u044C\u0431\u043E\u043C\u0443 \u043E\u0431\u043B\u0438\u0446\u043E\u0432\u043E\u043A.");
+      return;
+    }
+    const ps = material(input, "\u041F\u0421"), pn = material(input, "\u041F\u041D");
+    const jambs = new Set(out.holes.flatMap((b) => [b.x, b.x + b.w]));
+    const baseAxes = divide(w, input.step);
+    const studAxes = /* @__PURE__ */ new Set([...baseAxes, ...jambs]);
+    const backing = /* @__PURE__ */ new Map();
+    for (let side = 1; side <= sides; side++) {
+      for (let layer = 1; layer <= input.layers; layer++) {
+        const phase = (side - 1 + (layer - 1)) % 2;
+        const xs = seamPositions(w, 1200, phase ? input.step : 0, out.holes);
+        const horizontal = /* @__PURE__ */ new Map();
+        const firstPiece = out.sheets.length;
+        for (let col = 0; col < xs.length - 1; col++) {
+          const x = xs[col], width = xs[col + 1] - x;
+          if (width > 1200) {
+            issue(out, "\u0421\u043C\u0435\u0449\u0435\u043D\u0438\u0435 \u0448\u0432\u0430 \u0443 \u043F\u0440\u043E\u0451\u043C\u0430 \u0442\u0440\u0435\u0431\u0443\u0435\u0442 \u0438\u043D\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043B\u044C\u043D\u043E\u0439 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u043A\u0438. \u0423\u0432\u0435\u043B\u0438\u0447\u044C\u0442\u0435 \u0440\u0430\u0441\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u0434\u043E \u043F\u0440\u0438\u043C\u044B\u043A\u0430\u043D\u0438\u044F \u0438\u043B\u0438 \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0440\u0430\u0441\u043F\u043E\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u043F\u0440\u043E\u0451\u043C\u0430.");
+            continue;
+          }
+          studAxes.add(x);
+          const shift = h > input.board && (col + phase) % 2 ? h - Math.ceil(h / input.board - 1) * input.board : 0;
+          const ys = seamPositions(h, input.board, shift, out.holes, true);
+          for (let i = 0; i < ys.length - 1; i++) {
+            const y = ys[i], height = ys[i + 1] - y;
+            if (height > input.board) {
+              issue(out, "\u0423 \u043F\u0440\u043E\u0451\u043C\u0430 \u043D\u0443\u0436\u0435\u043D \u0438\u043D\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043B\u044C\u043D\u044B\u0439 \u0440\u0430\u0441\u043A\u0440\u043E\u0439 \u043B\u0438\u0441\u0442\u0430 \u043F\u043E \u0432\u044B\u0441\u043E\u0442\u0435.");
+              continue;
+            }
+            const bottom = i === 0 ? 10 : 0;
+            const top = i === ys.length - 2 ? 5 : 0;
+            if (height > bottom + top)
+              board(out, { x, y: y + bottom, w: width, h: height - bottom - top }, side, layer);
+            if (i > 0) {
+              const intervals = horizontal.get(y) ?? [];
+              intervals.push([x, x + width]);
+              horizontal.set(y, intervals);
+            }
+          }
+        }
+        for (const [y, runs] of horizontal)
+          backing.set(y, [...backing.get(y) ?? [], ...runs]);
+        const screwStep = layer < input.layers ? fastenerSteps.wallFirst : fastenerSteps.wallFinal;
+        out.stats["\u0421\u0442\u043E\u0440\u043E\u043D\u0430 " + side + " \xB7 \u0441\u043B\u043E\u0439 " + layer + " \xB7 \u0434\u0435\u0442\u0430\u043B\u0435\u0439"] = out.sheets.length - firstPiece;
+        out.stats["\u0428\u0430\u0433 \u0448\u0443\u0440\u0443\u043F\u043E\u0432 \xB7 \u0441\u043B\u043E\u0439 " + layer + " (\u043C\u043C)"] = screwStep;
+      }
+    }
+    const axes = [...studAxes].sort((a, b) => a - b);
+    out.stats["\u041E\u0441\u0438 \u0441\u0442\u043E\u0435\u043A \u0431\u0430\u0437\u043E\u0432\u043E\u0439 \u0441\u0435\u0442\u043A\u0438"] = baseAxes.length;
+    out.stats["\u041E\u0441\u0438 \u0441 \u0443\u0447\u0451\u0442\u043E\u043C \u0448\u0432\u043E\u0432 \u0438 \u043F\u0440\u043E\u0451\u043C\u043E\u0432"] = axes.length;
+    out.stats["\u0414\u043B\u0438\u043D\u0430 \u0446\u0435\u043B\u044C\u043D\u043E\u0439 \u0441\u0442\u043E\u0439\u043A\u0438 (\u043C\u043C)"] = h - 10;
+    const doorHoles = openings.filter(({ opening }) => opening.type === "door").map(({ box }) => box);
+    const floors = [];
+    let start = 0;
+    for (const hole of [...doorHoles].sort((a, b) => a.x - b.x)) {
+      floors.push([start, hole.x]);
+      start = hole.x + hole.w;
+    }
+    floors.push([start, w]);
+    const floorLength = floors.reduce((sum, [a, b]) => sum + b - a, 0);
+    out.tape = { \u041F\u043E\u043B: floorLength / 1e3, \u041F\u043E\u0442\u043E\u043B\u043E\u043A: w / 1e3, "\u041B\u0435\u0432\u0430\u044F \u0441\u0442\u0435\u043D\u0430": input.left === "wall" ? h / 1e3 : 0, "\u041F\u0440\u0430\u0432\u0430\u044F \u0441\u0442\u0435\u043D\u0430": input.right === "wall" ? h / 1e3 : 0 };
+    out.stats["\u041F\u041D \u043D\u0430 \u043F\u043E\u043B\u0443 \u0438 \u043F\u043E\u0442\u043E\u043B\u043A\u0435 (\u043C)"] = (floorLength + w) / 1e3;
+    row(out, tapeName(input.section), Object.values(out.tape).reduce((sum, len) => sum + len, 0), "\u043C", "tapeRoll");
+    const railRuns = [...floors.map(([a, b]) => [a, b, 0]), [0, w, h]];
+    const railAnchors = [0, 0];
+    for (const [a, b, y] of railRuns) {
+      if (a === b)
+        continue;
+      const xs = divide(b - a, input.guide);
+      for (let i = 1; i < xs.length; i++) {
+        const part = xs[i] - xs[i - 1];
+        profile(out, pn, input.guide, part, y ? "\u041F\u041D \u043F\u043E\u0442\u043E\u043B\u043E\u043A" : "\u041F\u041D \u043F\u043E\u043B");
+        railAnchors[y ? 1 : 0] += Math.max(3, screwLine(part, fastenerSteps.boundary, 50));
+      }
+      out.lines.push({ x1: a, y1: y, x2: b, y2: y, type: "rail" });
+    }
+    const edges = [input.left === "wall", input.right === "wall"];
+    const points = [...railAnchors, ...edges.map((edge) => edge ? Math.max(3, screwLine(h, fastenerSteps.boundary, 50)) : 0)];
+    mountKeys.forEach((key, i) => fixing(out, positions[i], input.mounts[key], points[i], i === 1));
+    if (!edges.every(Boolean))
+      issue(out, "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u044B\u0439 \u0442\u043E\u0440\u0435\u0446: \u043A\u0440\u0430\u0439\u043D\u044F\u044F \u0441\u0442\u043E\u0439\u043A\u0430 \u0438 \u043F\u043B\u043E\u0449\u0430\u0434\u044C \u043F\u043B\u043E\u0441\u043A\u043E\u0441\u0442\u0438 \u043F\u043E\u0441\u0447\u0438\u0442\u0430\u043D\u044B. \u0423\u0441\u0438\u043B\u0435\u043D\u0438\u0435 \u0441\u0432\u043E\u0431\u043E\u0434\u043D\u043E\u0433\u043E \u043A\u0440\u0430\u044F \u0438 \u0442\u043E\u0440\u0446\u0435\u0432\u0430\u044F \u0437\u0430\u0448\u0438\u0432\u043A\u0430 \u0442\u0440\u0435\u0431\u0443\u044E\u0442 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E\u0433\u043E \u0443\u0437\u043B\u0430.");
+    for (const { opening, box, label } of openings) {
+      const door = opening.type === "door";
+      const allowUA = door && input.kind === "partition" && doorUA(box.w, decimal(opening.weight), input.section);
+      if (allowUA) {
+        for (const x of [box.x, box.x + box.w])
+          out.lines.push({ x1: x, y1: 0, x2: x, y2: h, type: "ua" });
+        for (let j = 0; j < 2; j++)
+          profile(out, material(input, "UA"), 3e3, h - 10, label + " \u0441\u0442\u043E\u0439\u043A\u0430 UA");
+        row(out, "\u0423\u0433\u043E\u043B\u043E\u043A \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F \u041A\u041D\u0410\u0423\u0424 UA " + input.section + " \u043C\u043C", 4, "\u0448\u0442.", "fittingPack");
+        row(out, "\u0411\u043E\u043B\u0442 \u041C8 \xD7 25 \u0441 \u0448\u0430\u0439\u0431\u043E\u0439 \u0438 \u0433\u0430\u0439\u043A\u043E\u0439 \u0434\u043B\u044F \u0443\u0433\u043E\u043B\u043A\u0430 UA", 4, "\u0448\u0442.", "fittingPack");
+        if ([input.mounts.floor, input.mounts.top].every((mount) => mount.support === "concrete" && mount.fixing === "anchor")) {
+          row(out, anchorName, 8, "\u0448\u0442.", "anchorPack");
+        } else
+          issue(out, label + ": \u043F\u043E\u0434\u043E\u0431\u0440\u0430\u0442\u044C 8 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u0439 \u0443\u0433\u043E\u043B\u043A\u043E\u0432 UA \u043A \u043E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u044F\u043C.");
+      } else {
+        issue(out, label + ": \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044C \u043E\u043F\u043E\u0440\u043D\u044B\u0435 \u0441\u0442\u043E\u0439\u043A\u0438 \u0438 \u043A\u0440\u0435\u043F\u0451\u0436. \u0414\u043B\u044F \u0434\u0432\u0435\u0440\u0438 \u0432 \u043F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0435 \u0443\u043A\u0430\u0436\u0438\u0442\u0435 \u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u0443\u044E \u043C\u0430\u0441\u0441\u0443 \u043F\u043E\u043B\u043E\u0442\u043D\u0430 \u0438 \u0441\u0435\u0447\u0435\u043D\u0438\u0435 UA.");
+      }
+      const head = box.y + box.h;
+      profile(out, pn, input.guide, box.w + 300, label + " \u0432\u0435\u0440\u0445\u043D\u044F\u044F \u043F\u0435\u0440\u0435\u043C\u044B\u0447\u043A\u0430, \u043E\u0442\u0433\u0438\u0431\u044B \u043F\u043E 150 \u043C\u043C");
+      out.lines.push({ x1: box.x, y1: head, x2: box.x + box.w, y2: head, type: "rail" });
+      if (!door) {
+        profile(out, pn, input.guide, box.w + 300, label + " \u043D\u0438\u0436\u043D\u044F\u044F \u043F\u0435\u0440\u0435\u043C\u044B\u0447\u043A\u0430, \u043E\u0442\u0433\u0438\u0431\u044B \u043F\u043E 150 \u043C\u043C");
+        out.lines.push({ x1: box.x, y1: box.y, x2: box.x + box.w, y2: box.y, type: "rail" });
+      }
+      if (opening.returns) {
+        const depth = input.section + sides * input.layers * 12.5;
+        const lengths2 = [box.h, box.h, box.w, ...door ? [] : [box.w]];
+        out.returns += lengths2.reduce((sum, length) => sum + squareMetres(length, depth), 0);
+        issue(out, label + ": \u043F\u043B\u043E\u0449\u0430\u0434\u044C \u043E\u0442\u043A\u043E\u0441\u043E\u0432 \u0440\u0430\u0441\u0441\u0447\u0438\u0442\u0430\u043D\u0430 \u043F\u043E \u0442\u043E\u043B\u0449\u0438\u043D\u0435 \u043E\u0431\u043B\u0438\u0446\u043E\u0432\u043A\u0438/\u043F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0438. \u0422\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u0443\u0437\u0435\u043B \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F, \u043F\u0440\u0435\u0436\u0434\u0435 \u0447\u0435\u043C \u0434\u043E\u0431\u0430\u0432\u043B\u044F\u0442\u044C \u0434\u0435\u0442\u0430\u043B\u0438 \u043E\u0442\u043A\u043E\u0441\u043E\u0432 \u0432 \u0437\u0430\u043A\u0443\u043F\u043A\u0443.");
+      }
+    }
+    const uaAxes = new Set(openings.filter(({ opening, box }) => opening.type === "door" && input.kind === "partition" && doorUA(box.w, decimal(opening.weight), input.section)).flatMap(({ box }) => [box.x, box.x + box.w]));
+    const supports = [];
+    for (const x of axes) {
+      const voids = out.holes.filter((b) => x > b.x && x < b.x + b.w).sort((a, b) => a.y - b.y);
+      let lower = 0;
+      for (const hole of [...voids, { y: h, h: 0 }]) {
+        if (hole.y > lower) {
+          const type = uaAxes.has(x) ? "ua" : "stud";
+          if (type === "stud")
+            profile(out, ps, input.stud, Math.max(1, hole.y - lower - 10), "\u0441\u0442\u043E\u0439\u043A\u0430 \u043F\u043E \u043E\u0441\u0438 " + x + " \u043C\u043C");
+          supports.push({ x1: x, y1: lower, x2: x, y2: hole.y, type });
+        }
+        lower = hole.y + hole.h;
+      }
+    }
+    out.lines.push(...supports.filter((s) => s.type === "stud"));
+    for (const [y, runs] of backing) {
+      for (let j = 1; j < axes.length; j++) {
+        const a = axes[j - 1], b = axes[j];
+        if (!runs.some(([start2, end]) => a >= start2 && b <= end) || out.holes.some((hole) => intersect({ x: a, y, w: b - a, h: 1 }, hole)))
+          continue;
+        profile(out, pn, input.guide, b - a, "\u043E\u043F\u043E\u0440\u0430 \u0433\u043E\u0440\u0438\u0437\u043E\u043D\u0442\u0430\u043B\u044C\u043D\u043E\u0433\u043E \u0441\u0442\u044B\u043A\u0430");
+        out.lines.push({ x1: a, y1: y, x2: b, y2: y, type: "rail" });
+      }
+    }
+    for (const piece of out.sheets) {
+      const step = piece.layer < input.layers ? fastenerSteps.wallFirst : fastenerSteps.wallFinal;
+      let total = 0, ua = 0;
+      for (const line of supports) {
+        const x = line.x1;
+        if (x < piece.x || x > piece.x + piece.w)
+          continue;
+        const start2 = Math.max(line.y1, piece.y), end = Math.min(line.y2, piece.y + piece.h);
+        const extent = end - start2;
+        if (extent <= 0)
+          continue;
+        if (line.type === "ua")
+          ua += screwLine(extent, step, 15);
+        else
+          total += screwLine(extent, step, 15);
+      }
+      for (const line of out.lines) {
+        if (line.type !== "rail" || line.y1 === 0 || line.y1 === h || line.y1 < piece.y || line.y1 > piece.y + piece.h)
+          continue;
+        const extent = Math.min(line.x2, piece.x + piece.w) - Math.max(line.x1, piece.x);
+        if (extent > 0)
+          total += screwLine(extent, step, 15);
+      }
+      row(out, screwName(piece.layer === 1 ? 25 : 35), total, "\u0448\u0442.", "screwPack");
+      row(out, "\u0428\u0443\u0440\u0443\u043F \u041A\u041D\u0410\u0423\u0424 TB 3,5 \xD7 " + (piece.layer === 1 ? 25 : 35) + " \u043C\u043C", ua, "\u0448\u0442.", "screwPack");
+    }
+    out.notes.push("\u041E\u0431\u0448\u0438\u0432\u043A\u0430 \u0432\u0435\u0440\u0442\u0438\u043A\u0430\u043B\u044C\u043D\u0430\u044F. \u0420\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0431\u0448\u0438\u0432\u043A\u0438 \u0443\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442 \u043C\u043E\u043D\u0442\u0430\u0436\u043D\u044B\u0435 \u0437\u0430\u0437\u043E\u0440\u044B 10 \u043C\u043C \u043E\u0442 \u043F\u043E\u043B\u0430 \u0438 5 \u043C\u043C \u043E\u0442 \u043F\u043E\u0442\u043E\u043B\u043A\u0430. \u041F\u043B\u043E\u0449\u0430\u0434\u0438 \u0432\u044B\u0448\u0435 \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u044B \u043F\u043E \u0433\u0435\u043E\u043C\u0435\u0442\u0440\u0438\u0438. \u0421\u0442\u044B\u043A\u0438 \u0441\u0442\u043E\u0435\u043A \u0432 \u044D\u0442\u043E\u0439 \u0432\u0435\u0440\u0441\u0438\u0438 \u0442\u0440\u0435\u0431\u0443\u044E\u0442 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E\u0433\u043E \u0443\u0437\u043B\u0430.");
+    if (backing.size)
+      issue(out, "\u0414\u043B\u044F \u043E\u043F\u043E\u0440 \u043F\u043E\u043F\u0435\u0440\u0435\u0447\u043D\u044B\u0445 \u0441\u0442\u044B\u043A\u043E\u0432 \u0443\u0442\u043E\u0447\u043D\u0438\u0442\u0435 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u043C\u0435\u0442\u0430\u043B\u043B\u0430 \u043F\u043E \u0440\u0430\u0431\u043E\u0447\u0435\u043C\u0443 \u0443\u0437\u043B\u0443.");
+    if (openings.length)
+      issue(out, "\u041F\u0435\u0440\u0435\u0434 \u043C\u043E\u043D\u0442\u0430\u0436\u043E\u043C \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u043E\u0442\u0433\u0438\u0431\u044B \u0438 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u0435 \u043F\u0435\u0440\u0435\u043C\u044B\u0447\u0435\u043A \u0438 \u0441\u043C\u0435\u0449\u0435\u043D\u0438\u0435 \u0448\u0432\u043E\u0432 \u0432 \u0443\u0433\u043B\u0430\u0445 \u043F\u0440\u043E\u0451\u043C\u043E\u0432 \u043F\u043E \u0440\u0430\u0431\u043E\u0447\u0435\u043C\u0443 \u0443\u0437\u043B\u0443.");
+  }
+  function cutRun(out, length, fixed, main, odd, avoid, previous) {
+    const stock = out.input.ceilingStock;
+    const minPiece = 200, clear = 80;
+    const candidates = [0, ...Array.from({ length: Math.floor(length / 25) }, (_, i) => (i + 1) * 25), length].filter((point) => point === 0 || point === length || avoid.every((item) => Math.abs(item - point) >= clear) && previous.every((item) => Math.abs(item - point) >= 150));
+    const paths = /* @__PURE__ */ new Map([[0, { cost: 0, from: 0 }]]);
+    for (let i = 1; i < candidates.length; i++) {
+      const to = candidates[i];
+      for (let j = i - 1; j >= 0; j--) {
+        const from = candidates[j], distance = to - from;
+        if (distance > stock)
+          break;
+        const prev = paths.get(from);
+        if (!prev || distance < minPiece)
+          continue;
+        const cost = prev.cost + 1e8 + Math.pow(distance - (odd ? stock * 0.7 : stock * 0.65), 2);
+        if (cost < (paths.get(to)?.cost ?? Infinity))
+          paths.set(to, { cost, from });
+      }
+    }
+    let cuts2 = [length];
+    if (!paths.has(length)) {
+      issue(out, "\u0414\u043B\u044F \u043E\u0434\u043D\u043E\u0433\u043E \u0438\u043B\u0438 \u043D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u0438\u0445 \u041F\u041F \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u0430 \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u0430\u044F \u043F\u043E\u0437\u0438\u0446\u0438\u044F \u0441\u0442\u044B\u043A\u0430 \u043F\u043E \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u043E\u0439 \u0441\u0435\u0442\u043A\u0435. \u041F\u043E\u0434\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u0440\u0443\u0433\u0443\u044E \u0434\u043B\u0438\u043D\u0443 \u0438\u043B\u0438 \u043F\u043E\u043A\u0430\u0436\u0438\u0442\u0435 \u043F\u043B\u0430\u043D \u043C\u043E\u043D\u0442\u0430\u0436\u043D\u0438\u043A\u0443.");
+      cuts2 = divide(length, stock);
+    } else {
+      while (cuts2.at(-1) > 0)
+        cuts2.push(paths.get(cuts2.at(-1)).from);
+      cuts2.reverse();
+    }
+    for (let i = 1; i < cuts2.length; i++)
+      profile(out, pp, stock, cuts2[i] - cuts2[i - 1], main ? "\u043E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u041F\u041F" : "\u043D\u0435\u0441\u0443\u0449\u0438\u0439 \u041F\u041F");
+    const joins = cuts2.slice(1, -1);
+    for (const at of joins)
+      out.points.push({ x: main ? at : fixed, y: main ? fixed : at, type: "splice" });
+    return joins;
+  }
+  function ceiling(out) {
+    const { input, width: w, height: h } = out;
+    const extra = decimal(input.extra), drop = decimal(input.drop);
+    out.skin = out.area * input.layers;
+    if (!valid(extra, 0, 50) || !valid(drop, 100, 1e4)) {
+      issue(out, "\u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u043D\u0430\u0433\u0440\u0443\u0437\u043A\u0443 \u043E\u0442 0 \u043A\u0433/\u043C\xB2 \u0438 \u043E\u043F\u0443\u0441\u043A\u0430\u043D\u0438\u0435 \u043E\u0442 100 \u0434\u043E 10 000 \u043C\u043C.");
+      return;
+    }
+    const grid = ceilingGrid(input.layers, extra);
+    if (!grid) {
+      issue(out, "\u041F\u043E\u043B\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0432\u044B\u0448\u0435 50 \u043A\u0433/\u043C\xB2. \u0422\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u043F\u0440\u043E\u0435\u043A\u0442\u043D\u044B\u0439 \u0440\u0430\u0441\u0447\u0451\u0442 \u043A\u0430\u0440\u043A\u0430\u0441\u0430 \u0438 \u0443\u0437\u043B\u0430 \u043F\u043E\u0434\u0432\u0435\u0441\u0430.");
+      return;
+    }
+    const topLength = decimal(input.topLength), topMin = decimal(input.topMin), topMax = decimal(input.topMax);
+    const top = noniusTop(drop, input.layers, topLength, topMin, topMax);
+    const main = centered(h, grid.mainStep, grid.mainEdge);
+    const hang = centered(w, grid.hangerStep, grid.hangerEdge);
+    const carrier = /* @__PURE__ */ new Set([Math.min(grid.carrierEdge, Math.round(w / 2)), Math.max(w - grid.carrierEdge, Math.round(w / 2))]);
+    const sheetSeams = [];
+    for (let layer = 1; layer <= input.layers; layer++) {
+      const ys = divide(h, 1200, layer === 2 ? 600 : 0);
+      sheetSeams.push({ ys, seed: layer === 2 ? 1 : 0 });
+      for (let strip = 0; strip < ys.length - 1; strip++) {
+        const xs = divide(w, input.board, (strip + layer) % 2 === 0 ? 1e3 : 0);
+        for (const x of xs.slice(1, -1))
+          carrier.add(x);
+        for (let i = 1; i < xs.length; i++)
+          board(out, { x: xs[i - 1], y: ys[strip], w: xs[i] - xs[i - 1], h: ys[strip + 1] - ys[strip] }, 1, layer, true, []);
+      }
+    }
+    const required = [...carrier].sort((a, b) => a - b);
+    for (let i = 1; i < required.length; i++) {
+      const a = required[i - 1], b = required[i];
+      for (const coordinate of divide(b - a, grid.carrierStep).slice(1, -1))
+        carrier.add(a + coordinate);
+    }
+    const carry = [...carrier].sort((a, b) => a - b);
+    let splices = 0, previous = [];
+    main.forEach((y, i) => {
+      out.lines.push({ x1: 0, y1: y, x2: w, y2: y, type: "main" });
+      for (const x of hang)
+        out.points.push({ x, y, type: "hanger" });
+      previous = cutRun(out, w, y, true, i % 2 === 1, [...carry, ...hang], previous);
+      splices += previous.length;
+    });
+    previous = [];
+    carry.forEach((x, i) => {
+      out.lines.push({ x1: x, y1: 0, x2: x, y2: h, type: "carrier" });
+      for (const y of main)
+        out.points.push({ x, y, type: "join" });
+      previous = cutRun(out, h, x, false, i % 2 === 1, main, previous);
+      splices += previous.length;
+    });
+    const hangers = main.length * hang.length;
+    out.stats = {
+      "\u0420\u0430\u0441\u0447\u0451\u0442\u043D\u0430\u044F \u043C\u0430\u0441\u0441\u0430 (\u043A\u0433/\u043C\xB2)": round(grid.mass),
+      "\u041E\u0441\u043D\u043E\u0432\u043D\u044B\u0435 \u041F\u041F (\u043B\u0438\u043D\u0438\u0439)": main.length,
+      "\u041E\u0441\u043D\u043E\u0432\u043D\u044B\u0435 \u041F\u041F (\u043C)": round(main.length * w / 1e3),
+      "\u041D\u0435\u0441\u0443\u0449\u0438\u0435 \u041F\u041F (\u043B\u0438\u043D\u0438\u0439)": carry.length,
+      "\u041D\u0435\u0441\u0443\u0449\u0438\u0435 \u041F\u041F (\u043C)": round(carry.length * h / 1e3),
+      "\u0422\u043E\u0447\u043A\u0438 \u043F\u043E\u0434\u0432\u0435\u0441\u0430": hangers,
+      "\u0414\u043E \u0432\u0435\u0440\u0445\u0430 \u043E\u0441\u043D\u043E\u0432\u043D\u043E\u0433\u043E \u041F\u041F (\u043C\u043C)": top.clearance,
+      "\u0428\u0430\u0433 \u043E\u0441\u043D\u043E\u0432\u043D\u044B\u0445 / \u043D\u0435\u0441\u0443\u0449\u0438\u0445 / \u043F\u043E\u0434\u0432\u0435\u0441\u043E\u0432, \u0434\u043E (\u043C\u043C)": grid.mainStep + " / " + grid.carrierStep + " / " + grid.hangerStep,
+      "\u0414\u0432\u0443\u0445\u0443\u0440\u043E\u0432\u043D\u0435\u0432\u044B\u0435 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F": main.length * carry.length,
+      "\u041F\u0440\u043E\u0434\u043E\u043B\u044C\u043D\u044B\u0435 \u0441\u0442\u044B\u043A\u0438": splices
+    };
+    row(out, twoLevel, main.length * carry.length, "\u0448\u0442.", "fittingPack");
+    row(out, coupler, splices, "\u0448\u0442.", "fittingPack");
+    row(out, bottomNonius, hangers, "\u0448\u0442.", "fittingPack");
+    row(out, pin, 2 * hangers, "\u0448\u0442.", "fittingPack");
+    row(out, ln, 2 * hangers, "\u0448\u0442.", "screwPack");
+    if (top.length)
+      row(out, "\u0412\u0435\u0440\u0445\u043D\u044F\u044F \u0447\u0430\u0441\u0442\u044C \u043D\u043E\u043D\u0438\u0443\u0441-\u043F\u043E\u0434\u0432\u0435\u0441\u0430 \u041A\u041D\u0410\u0423\u0424 " + top.length + " \u043C\u043C", hangers, "\u0448\u0442.", "fittingPack");
+    else
+      issue(out, "\u0412\u0435\u0440\u0445\u043D\u044F\u044F \u0447\u0430\u0441\u0442\u044C \u043D\u043E\u043D\u0438\u0443\u0441\u0430: \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u0434\u0438\u0430\u043F\u0430\u0437\u043E\u043D \u043A\u043E\u043D\u043A\u0440\u0435\u0442\u043D\u043E\u0439 \u0434\u0435\u0442\u0430\u043B\u0438 \u043D\u0430 \u0432\u044B\u0441\u043E\u0442\u0443 \u0434\u043E \u0432\u0435\u0440\u0445\u043D\u0435\u0433\u043E \u041F\u041F " + top.clearance + " \u043C\u043C. \u0414\u043B\u044F \u0443\u0434\u043B\u0438\u043D\u0435\u043D\u0438\u044F \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u043F\u043E\u0434\u0431\u043E\u0440 \u0443\u0434\u043B\u0438\u043D\u0438\u0442\u0435\u043B\u044F, \u0441\u043E\u0435\u0434\u0438\u043D\u0438\u0442\u0435\u043B\u044F \u0438 \u0444\u0438\u043A\u0441\u0430\u0442\u043E\u0440\u043E\u0432 \u043F\u043E \u0440\u0430\u0431\u043E\u0447\u0435\u043C\u0443 \u0443\u0437\u043B\u0443.");
+    fixing(out, "\u041F\u043E\u0434\u0432\u0435\u0441\u044B \u043A \u043F\u0435\u0440\u0435\u043A\u0440\u044B\u0442\u0438\u044E", { support: input.slab, fixing: "anchor" }, hangers, true);
+    row(out, "\u041B\u0435\u043D\u0442\u0430 \u0440\u0430\u0437\u0434\u0435\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u0430\u044F \u041A\u041D\u0410\u0423\u0424 50 \u043C\u043C", 2 * (w + h) / 1e3, "\u043C", "tapeRoll");
+    for (const piece of out.sheets) {
+      const lines = carry.filter((x) => x >= piece.x && x <= piece.x + piece.w).length;
+      const step = piece.layer < input.layers ? fastenerSteps.ceilingFirst : fastenerSteps.ceilingFinal;
+      row(out, screwName(piece.layer === 1 ? 25 : 35), lines * screwLine(piece.h, step, 15), "\u0448\u0442.", "screwPack");
+    }
+    out.notes.push("\u0412\u044B\u0431\u0440\u0430\u043D \u0443\u0437\u0435\u043B \u043F\u0440\u0438\u043C\u044B\u043A\u0430\u043D\u0438\u044F \u0441 \u0440\u0430\u0437\u0434\u0435\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0439 \u043B\u0435\u043D\u0442\u043E\u0439 \u0431\u0435\u0437 \u043F\u0435\u0440\u0438\u043C\u0435\u0442\u0440\u0430\u043B\u044C\u043D\u043E\u0433\u043E \u041F\u041D. \u0413\u0421\u041F-\u0410 \u043C\u043E\u043D\u0442\u0438\u0440\u0443\u0435\u0442\u0441\u044F \u043F\u043E\u043F\u0435\u0440\u0451\u043A \u043D\u0435\u0441\u0443\u0449\u0438\u0445 \u041F\u041F. \u041A\u043E\u043D\u0446\u044B \u0438 \u0441\u0442\u044B\u043A\u0438 \u043F\u0440\u043E\u0444\u0438\u043B\u0435\u0439 \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u044B \u043F\u043E \u043E\u0441\u044F\u043C. \u041F\u043E\u0434\u0433\u043E\u043D\u043E\u0447\u043D\u044B\u0435 \u0437\u0430\u0437\u043E\u0440\u044B \u0443\u0442\u043E\u0447\u043D\u044F\u044E\u0442\u0441\u044F \u043F\u0440\u0438 \u0440\u0430\u0437\u043C\u0435\u0442\u043A\u0435.");
+  }
+  function calculate(input) {
+    const out = {
+      input,
+      code: system(input),
+      width: 0,
+      height: 0,
+      area: 0,
+      net: 0,
+      skin: 0,
+      returns: 0,
+      issues: [],
+      notes: [],
+      holes: [],
+      sheets: [],
+      profiles: [],
+      lines: [],
+      points: [],
+      supplies: [],
+      stats: {}
+    };
+    if (![1, 2].includes(input.layers) || ![2e3, 2500].includes(input.board) || ![400, 600].includes(input.step) || ![50, 75, 100].includes(input.section) || ![input.guide, input.stud, input.ceilingStock].every((n) => [2e3, 2500, 3e3].includes(n))) {
+      issue(out, "\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0444\u043E\u0440\u043C\u0430\u0442 \u043B\u0438\u0441\u0442\u0430, \u0441\u043B\u043E\u0438, \u0441\u0435\u0447\u0435\u043D\u0438\u0435, \u0448\u0430\u0433 \u0438 \u0437\u0430\u043A\u0443\u043F\u043E\u0447\u043D\u0443\u044E \u0434\u043B\u0438\u043D\u0443 \u043F\u0440\u043E\u0444\u0438\u043B\u044F.");
+      return out;
+    }
+    if (input.mode === "area") {
+      quick(out);
+      return out;
+    }
+    const flat = input.kind === "ceiling";
+    const height = mm(flat ? input.width : input.height);
+    const width = !flat && input.widthMode === "area" ? Math.round(decimal(input.area) * 1e6 / height) : mm(input.length);
+    if (!valid(height, flat ? 500 : 300, flat ? 14999 : 1e4) || !valid(width, flat ? 500 : 300, flat ? 14999 : 3e4)) {
+      issue(out, flat ? "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0434\u043B\u0438\u043D\u0443 \u0438 \u0448\u0438\u0440\u0438\u043D\u0443 \u043E\u0442 0,5 \u0434\u043E 14,999 \u043C. \u041D\u0430 \u0431\u043E\u043B\u044C\u0448\u0435\u0439 \u0434\u043B\u0438\u043D\u0435 \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u0443\u0437\u0435\u043B \u0434\u0435\u0444\u043E\u0440\u043C\u0430\u0446\u0438\u043E\u043D\u043D\u043E\u0433\u043E \u0448\u0432\u0430." : "\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0437\u0430\u043C\u0435\u0440\u044B: \u0434\u043B\u0438\u043D\u0430 0,3\u201330 \u043C, \u0432\u044B\u0441\u043E\u0442\u0430 0,3\u201310 \u043C. \u041F\u0440\u0438 \u0432\u0432\u043E\u0434\u0435 \u043F\u043E \u043F\u043B\u043E\u0449\u0430\u0434\u0438 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435 \u0434\u043E \u0432\u044B\u0447\u0435\u0442\u0430 \u043F\u0440\u043E\u0451\u043C\u043E\u0432.");
+      return out;
+    }
+    out.width = width;
+    out.height = height;
+    out.net = out.area = squareMetres(width, height);
+    if (flat)
+      ceiling(out);
+    else
+      wall(out);
+    return out;
+  }
+  var supplyKey = (item) => [item.label, item.unit, item.pack].join("|");
+  function combine(items) {
+    const merged = /* @__PURE__ */ new Map();
+    for (const item of items) {
+      const key = supplyKey(item), previous = merged.get(key);
+      merged.set(key, { ...item, qty: (previous?.qty ?? 0) + item.qty });
+    }
+    return [...merged.values()];
+  }
+  function purchase(results, settings) {
+    const sheets = packSheets(results.flatMap((result2) => result2.sheets));
+    const profiles = packProfiles(results.flatMap((result2) => result2.profiles));
+    const exact = combine([
+      ...results.filter((result2) => result2.input.mode === "measure").flatMap((result2) => result2.supplies),
+      ...sheets.map((sheet) => ({ label: boardName(sheet.stock), qty: 1, unit: "\u0448\u0442." })),
+      ...profiles.map((piece) => ({ label: piece.material + " \xB7 " + piece.stock + " \u043C\u043C", qty: 1, unit: "\u0448\u0442." }))
+    ]);
+    const estimate = combine(results.filter((result2) => result2.input.mode === "area").flatMap((result2) => result2.supplies));
+    function totals(items) {
+      return items.map((item) => {
+        const supplied = item.pack ? decimal(settings[item.pack]) : 1;
+        const size = valid(supplied, item.pack === "tapeRoll" ? 0.1 : 1, 1e5) && (item.pack === "tapeRoll" || Number.isInteger(supplied)) ? supplied : 1;
+        const reserve = round(item.qty * 1.1);
+        const needed = item.unit === "\u0448\u0442." ? ceil(reserve) : reserve;
+        return { ...item, qty: round(item.qty), reserve, needed, size, boxes: ceil(needed / size), buy: round(ceil(needed / size) * size) };
+      });
+    }
+    return { sheets, profiles, rows: totals(exact), estimates: totals(estimate), partial: results.some((result2) => result2.issues.length > 0) };
+  }
+
+  // calculator:render.js
+  var esc = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character] ?? character);
+  var fmt = (n) => esc(format(n));
+  function table(rows) {
+    if (!rows.length)
+      return '<p class="note">\u0417\u0434\u0435\u0441\u044C \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u043F\u043E\u0441\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u0437\u0430\u043C\u0435\u0440\u043E\u0432.</p>';
+    return '<div class="table-wrap" tabindex="0" aria-label="\u0412\u0435\u0434\u043E\u043C\u043E\u0441\u0442\u044C \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432"><table><thead><tr><th>\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B</th><th>\u0411\u0430\u0437\u0430</th><th>\u0421 \u0437\u0430\u043F\u0430\u0441\u043E\u043C 10%</th><th>\u041A \u043F\u043E\u043A\u0443\u043F\u043A\u0435</th></tr></thead><tbody>' + rows.map((row2) => "<tr><td>" + esc(row2.label) + "</td><td>" + fmt(row2.qty) + " " + row2.unit + "</td><td>" + fmt(row2.reserve) + " " + row2.unit + "</td><td><strong>" + esc(buyText(row2)) + "</strong></td></tr>").join("") + "</tbody></table></div>";
+  }
+  function buyText(row2) {
+    const total = format(row2.buy) + " " + row2.unit;
+    if (row2.pack === "tapeRoll")
+      return format(row2.boxes) + " \u0440\u0443\u043B. \xD7 " + format(row2.size) + " \u043C";
+    return row2.size === 1 ? total : format(row2.boxes) + " \u0443\u043F. \xD7 " + format(row2.size) + " \u0448\u0442. (" + total + ")";
+  }
+  function metric(label, value) {
+    return '<div class="metric"><span>' + label + "</span><strong>" + fmt(value) + " \u043C\xB2</strong></div>";
+  }
+  function stats(result2) {
+    const entries = Object.entries(result2.stats);
+    if (!entries.length && !result2.tape)
+      return "";
+    const metrics = [...entries, ...result2.tape ? Object.entries(result2.tape).map(([place, value]) => ["\u041B\u0435\u043D\u0442\u0430 \xB7 " + place, format(value) + " \u043C"]) : []];
+    return '<details class="details-block"><summary>\u041A\u0430\u0440\u043A\u0430\u0441, \u043A\u0440\u0435\u043F\u0451\u0436 \u0438 \u043F\u0440\u0438\u043C\u044B\u043A\u0430\u043D\u0438\u044F</summary><div class="table-wrap"><table><tbody>' + metrics.map(([key, value]) => "<tr><td>" + esc(key) + "</td><td>" + (typeof value === "number" ? fmt(value) : esc(value)) + "</td></tr>").join("") + "</tbody></table></div></details>";
+  }
+  var lineColor = { main: "#136b5b", carrier: "#375f97", stud: "#136b5b", rail: "#496551", ua: "#99542a" };
+  var pointColor = { hanger: "#a73f23", join: "#375f97", splice: "#802a83" };
+  function plan(result2, selection2) {
+    const { width, height } = result2;
+    if (!width || !height || !result2.lines.length)
+      return "";
+    const size = Math.max(width, height), stroke = Math.max(8, size / 330);
+    const upright = result2.input.kind !== "ceiling";
+    const vertical = (y) => upright ? height - y : y;
+    const rectY = (y, h) => upright ? height - y - h : y;
+    const show = result2.sheets.filter((piece) => piece.face + ":" + piece.layer === selection2);
+    const maskId = "open-" + result2.input.id.replace(/[^a-z0-9_-]/gi, "");
+    const parts = show.map((piece, i) => {
+      const label = piece.id.split(" \xB7 ").at(-1) ?? "";
+      const text = piece.w > size / 13 && piece.h > size / 13 ? '<text x="' + (piece.x + piece.w / 2) + '" y="' + (rectY(piece.y, piece.h) + piece.h / 2) + '" font-size="' + size / 50 + '" text-anchor="middle" dominant-baseline="central" fill="#1b422f">' + esc(label) + "</text>" : "";
+      return '<rect x="' + piece.x + '" y="' + rectY(piece.y, piece.h) + '" width="' + piece.w + '" height="' + piece.h + '" fill="' + (i % 2 ? "#dcebd6" : "#e9f2e4") + '" stroke="#769081" stroke-width="' + stroke + '"/>' + text;
+    }).join("");
+    const holes = result2.holes.map((hole) => '<rect x="' + hole.x + '" y="' + rectY(hole.y, hole.h) + '" width="' + hole.w + '" height="' + hole.h + '" fill="black"/>').join("");
+    const marks = result2.points.map((point) => '<circle cx="' + point.x + '" cy="' + vertical(point.y) + '" r="' + stroke * (point.type === "hanger" ? 3.5 : 2.1) + '" fill="' + pointColor[point.type] + '"/>').join("");
+    const choices = [...new Set(result2.sheets.map((piece) => piece.face + ":" + piece.layer))];
+    const choose = choices.length ? '<div class="switch" aria-label="\u0421\u0442\u043E\u0440\u043E\u043D\u0430 \u0438 \u0441\u043B\u043E\u0439 \u0441\u0445\u0435\u043C\u044B"><button class="button" data-action="plan" data-value="frame" aria-pressed="' + (selection2 === "frame") + '">\u041A\u0430\u0440\u043A\u0430\u0441</button>' + choices.map((choice) => {
+      const [side, layer] = choice.split(":");
+      return '<button class="button" data-action="plan" data-value="' + choice + '" aria-pressed="' + (selection2 === choice) + '">' + (upright ? "\u0421\u0442\u043E\u0440\u043E\u043D\u0430 " + side + " \xB7 " : "") + "\u0421\u043B\u043E\u0439 " + layer + "</button>";
+    }).join("") + "</div>" : "";
+    const lines = result2.lines.map((line) => '<line x1="' + line.x1 + '" y1="' + vertical(line.y1) + '" x2="' + line.x2 + '" y2="' + vertical(line.y2) + '" stroke="' + lineColor[line.type] + '" opacity="' + (show.length ? 0.48 : 0.95) + '" stroke-width="' + stroke * 1.5 + '"/>').join("");
+    return '<details class="details-block diagram"><summary>' + (upright ? "\u0421\u0445\u0435\u043C\u0430 \u043A\u0430\u0440\u043A\u0430\u0441\u0430 \u0438 \u043B\u0438\u0441\u0442\u043E\u0432" : "\u041F\u043B\u0430\u043D \u043F\u043E\u0442\u043E\u043B\u043A\u0430") + "</summary>" + choose + '<div class="drawing"><svg viewBox="' + [-stroke * 2, -stroke * 2, width + stroke * 4, height + stroke * 4].join(" ") + '" role="img" aria-label="\u0421\u0445\u0435\u043C\u0430 \u0432 \u043C\u0430\u0441\u0448\u0442\u0430\u0431\u0435 ' + width + " \u043D\u0430 " + height + ' \u043C\u0438\u043B\u043B\u0438\u043C\u0435\u0442\u0440\u043E\u0432">' + (holes ? '<defs><mask id="' + maskId + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + width + '" height="' + height + '"><rect width="' + width + '" height="' + height + '" fill="white"/>' + holes + "</mask></defs>" : "") + '<rect width="' + width + '" height="' + height + '" fill="#f2f6ed" stroke="#496551" stroke-width="' + stroke + '"/>' + (holes ? '<g mask="url(#' + maskId + ')">' : "<g>") + parts + "</g>" + lines + marks + '</svg></div><div class="legend"><b>' + fmt(width) + " \xD7 " + fmt(height) + " \u043C\u043C</b>" + (upright ? '<span><i class="swatch" style="background:#136b5b"></i>\u0441\u0442\u043E\u0439\u043A\u0438</span><span><i class="swatch" style="background:#99542a"></i>UA</span><span>\u041A\u043E\u043D\u0442\u0443\u0440 \u043B\u0438\u0441\u0442\u0430 \u0438 \u0432\u044B\u0440\u0435\u0437 \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u044B \u043D\u0430 \u0441\u043B\u043E\u0435</span>' : '<span><i class="swatch" style="background:#136b5b"></i>\u043E\u0441\u043D\u043E\u0432\u043D\u044B\u0435 \u041F\u041F</span><span><i class="swatch" style="background:#375f97"></i>\u043D\u0435\u0441\u0443\u0449\u0438\u0435 \u041F\u041F \u0438 \u043F\u0435\u0440\u0435\u0441\u0435\u0447\u0435\u043D\u0438\u044F</span><span><i class="swatch" style="background:#a73f23"></i>\u043F\u043E\u0434\u0432\u0435\u0441\u044B</span><span><i class="swatch" style="background:#802a83"></i>\u0441\u0442\u044B\u043A\u0438 \u041F\u041F</span>') + "</div></details>";
+  }
+  function cuts(data, owner) {
+    const sheets = data.sheets.filter((sheet) => !owner || sheet.cuts.some((cut) => cut.piece.owner === owner));
+    const profiles = data.profiles.filter((bin) => !owner || bin.cuts.some((cut) => cut.owner === owner));
+    if (!sheets.length && !profiles.length)
+      return "";
+    const head = '<div class="table-wrap" tabindex="0"><table class="cut-table"><thead><tr><th>\u0417\u0430\u0433\u043E\u0442\u043E\u0432\u043A\u0430</th><th>\u0414\u0435\u0442\u0430\u043B\u0438</th><th>\u041E\u0441\u0442\u0430\u0442\u043A\u0438</th></tr></thead><tbody>';
+    const tail = "</tbody></table></div>";
+    const item = (id, description, remainder) => "<tr><td>" + id + "</td><td><ul>" + description + "</ul></td><td>" + remainder + "</td></tr>";
+    const dims = (w, h) => esc(w + " \xD7 " + h + " \u043C\u043C");
+    const list = (parts) => parts.map((part) => "<li>" + part + "</li>").join("");
+    let content = '<details class="details-block"><summary>\u041A\u0430\u0440\u0442\u0430 \u0440\u0430\u0441\u043A\u0440\u043E\u044F \xB7 ' + sheets.length + " \u043B\u0438\u0441\u0442\u043E\u0432 / " + profiles.length + " \u043F\u0440\u043E\u0444\u0438\u043B\u0435\u0439</summary>";
+    if (sheets.length)
+      content += '<h3>\u041B\u0438\u0441\u0442\u044B</h3><p class="note">\u041A\u043E\u043E\u0440\u0434\u0438\u043D\u0430\u0442\u044B \u043D\u0430 \u0437\u0430\u0433\u043E\u0442\u043E\u0432\u043A\u0435 \u0434\u0430\u043D\u044B \u043E\u0442 \u043B\u0435\u0432\u043E\u0433\u043E \u0432\u0435\u0440\u0445\u043D\u0435\u0433\u043E \u0443\u0433\u043B\u0430. \u0420\u0435\u0437\u0430\u043D\u044B\u0435 \u0441\u0442\u044B\u043A\u0438 \u0442\u0440\u0435\u0431\u0443\u044E\u0442 \u043F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u043A\u0438 \u043A\u0440\u043E\u043C\u043E\u043A \u043F\u043E \u0443\u0437\u043B\u0443.</p>' + head + sheets.map((sheet) => item("#" + sheet.number + " \xB7 " + sheet.stock + " \u043C\u043C", list(sheet.cuts.map((cut) => {
+        const { piece, box } = cut;
+        return esc(piece.id) + " \xB7 \u0441\u0442\u043E\u0440\u043E\u043D\u0430 " + piece.face + ", \u0441\u043B\u043E\u0439 " + piece.layer + " \xB7 " + dims(box.w, box.h) + " \xB7 X " + box.x + ", Y " + box.y + (piece.notches.length ? " \xB7 \u0432\u044B\u0440\u0435\u0437\u044B " + piece.notches.map((notch) => dims(notch.w, notch.h) + " \u0443 X " + (notch.x - piece.x) + ", Y " + (notch.y - piece.y)).join("; ") : "") + (cut.factory.length ? " \xB7 \u0437\u0430\u0432\u043E\u0434\u0441\u043A\u0430\u044F \u043A\u0440\u043E\u043C\u043A\u0430 " + cut.factory.join(" \u0438 ") : " \xB7 \u0440\u0435\u0437\u0430\u043D\u044B\u0435 \u043A\u0440\u043E\u043C\u043A\u0438");
+      })), sheet.free.length ? sheet.free.map((free) => dims(free.w, free.h) + " @ " + free.x + ", " + free.y).join("<br>") : "\u2014")).join("") + tail;
+    if (profiles.length)
+      content += "<h3>\u041F\u0440\u043E\u0444\u0438\u043B\u0438</h3>" + head + profiles.map((bin) => item("#" + bin.number + " \xB7 " + bin.stock + " \u043C\u043C", list(bin.cuts.map((cut) => esc(cut.id) + " \xB7 " + cut.length + " \u043C\u043C")), bin.free + " \u043C\u043C")).join("") + tail;
+    return content + "</details>";
+  }
+  function renderResult(result2, settings, selection2) {
+    const own = purchase([result2], settings);
+    const notices = result2.issues.length ? '<div class="notice"><strong>' + (result2.input.mode === "area" ? "\u041E\u0440\u0438\u0435\u043D\u0442\u0438\u0440\u043E\u0432\u043E\u0447\u043D\u0430\u044F \u043E\u0446\u0435\u043D\u043A\u0430" : "\u0412\u0435\u0434\u043E\u043C\u043E\u0441\u0442\u044C \u0447\u0430\u0441\u0442\u0438\u0447\u043D\u0430\u044F") + "</strong><ul>" + result2.issues.map((text) => "<li>" + esc(text) + "</li>").join("") + "</ul></div>" : "";
+    return '<div class="section-head"><div><h2>' + esc(result2.input.name) + '</h2><span class="badge">\u041A\u041D\u0410\u0423\u0424 ' + esc(result2.code) + "</span></div></div>" + (result2.area ? '<div class="metrics">' + metric("\u041F\u043B\u043E\u0449\u0430\u0434\u044C \u043A\u043E\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u0438", result2.area) + metric("\u041F\u043E\u0441\u043B\u0435 \u0432\u044B\u0447\u0435\u0442\u0430 \u043F\u0440\u043E\u0451\u043C\u043E\u0432", result2.net) + metric("\u041E\u0431\u0448\u0438\u0432\u043A\u0430 \u0432\u0441\u0435\u0445 \u0441\u0442\u043E\u0440\u043E\u043D \u0438 \u0441\u043B\u043E\u0451\u0432", result2.skin) + "</div>" : "") + (result2.width ? '<p class="note">\u0420\u0430\u0437\u043C\u0435\u0440 \u043F\u043B\u043E\u0441\u043A\u043E\u0441\u0442\u0438 ' + fmt(result2.width / 1e3) + " \xD7 " + fmt(result2.height / 1e3) + " \u043C" + (result2.returns ? " \xB7 \u043E\u0442\u043A\u043E\u0441\u044B " + fmt(result2.returns) + " \u043C\xB2" : "") + "</p>" : "") + notices + result2.notes.map((text) => '<p class="note">' + esc(text) + "</p>").join("") + plan(result2, selection2) + stats(result2) + table(result2.input.mode === "area" ? own.estimates : own.rows);
+  }
+
+  // calculator:main.js
+  var storageKey = "gkl-project-v1";
+  function initial() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+      if (saved && Array.isArray(saved.items))
+        return { ...saved, settings: { ...defaultSettings, ...saved.settings } };
+    } catch {
+    }
+    const first = makeInput("lining");
+    return { items: [first], active: first.id, settings: { ...defaultSettings } };
+  }
+  var state = initial();
+  var selection = "1:1";
+  var element = (id) => document.getElementById(id);
+  var editor = element("editor");
+  var shopping = element("shopping");
+  var result = element("result");
+  var chooser = element("typeChooser");
+  var supportOptions = [
+    ["concrete", "\u041C\u043E\u043D\u043E\u043B\u0438\u0442\u043D\u044B\u0439 \u0431\u0435\u0442\u043E\u043D"],
+    ["solidBrick", "\u041F\u043E\u043B\u043D\u043E\u0442\u0435\u043B\u044B\u0439 \u043A\u0438\u0440\u043F\u0438\u0447"],
+    ["hollow", "\u041F\u0443\u0441\u0442\u043E\u0442\u043D\u043E\u0435 \u043E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u0435 / \u0433\u0430\u0437\u043E\u0431\u0435\u0442\u043E\u043D"],
+    ["wood", "\u0414\u0435\u0440\u0435\u0432\u043E"],
+    ["unknown", "\u0423\u0442\u043E\u0447\u043D\u044E \u043F\u043E\u0437\u0436\u0435"]
+  ];
+  var fixOptions = [["anchor", "\u0410\u043D\u043A\u0435\u0440 / \u0434\u044E\u0431\u0435\u043B\u044C"], ["gun", "\u0413\u0432\u043E\u0437\u0434\u044C \u0434\u043B\u044F \u043F\u0438\u0441\u0442\u043E\u043B\u0435\u0442\u0430"]];
+  var options = (values) => values.map((value) => [value, value]);
+  var lengths = options([2e3, 2500, 3e3]);
+  var current = () => state.items.find((input) => input.id === state.active);
+  function persist() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    } catch {
+      element("saveStatus").textContent = "\u0425\u0440\u0430\u043D\u0438\u043B\u0438\u0449\u0435 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E. \u0417\u0430\u043C\u0435\u0440\u044B \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0434\u043E \u0437\u0430\u043A\u0440\u044B\u0442\u0438\u044F \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B.";
+    }
+  }
+  function field(key, label, value, inputMode = "decimal") {
+    return "<label>" + esc(label) + '<input data-key="' + key + '" inputmode="' + inputMode + '" value="' + esc(value) + '" autocomplete="off"></label>';
+  }
+  function select(key, label, value, choices) {
+    return "<label>" + esc(label) + '<select data-key="' + key + '">' + choices.map(([v, l]) => '<option value="' + esc(v) + '"' + (String(value) === String(v) ? " selected" : "") + ">" + esc(l) + "</option>").join("") + "</select></label>";
+  }
+  function button(action, label, value = "", pressed, style = "") {
+    return '<button type="button" class="button ' + style + '" data-action="' + action + '" data-value="' + esc(value) + '"' + (pressed === void 0 ? "" : ' aria-pressed="' + pressed + '"') + ">" + esc(label) + "</button>";
+  }
+  function fields(...contents) {
+    return '<div class="fields">' + contents.join("") + "</div>";
+  }
+  function detail(label, html) {
+    return '<details class="details-block"><summary>' + label + "</summary>" + html + "</details>";
+  }
+  function openingEditor(input) {
+    return input.openings.map((opening, index) => {
+      const prefix = "opening." + index + ".";
+      return '<div class="opening"><div class="editor-head"><h3>\u041F\u0440\u043E\u0451\u043C ' + (index + 1) + "</h3>" + button("remove-opening", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u043F\u0440\u043E\u0451\u043C", String(index)) + "</div>" + fields(select(prefix + "type", "\u0422\u0438\u043F", opening.type, [["door", "\u0414\u0432\u0435\u0440\u044C"], ["window", "\u041E\u043A\u043D\u043E"]]), field(prefix + "x", "\u041E\u0442 \u043B\u0435\u0432\u043E\u0433\u043E \u043A\u0440\u0430\u044F, \u043C", opening.x), field(prefix + "width", "\u0428\u0438\u0440\u0438\u043D\u0430, \u043C", opening.width), field(prefix + "height", "\u0412\u044B\u0441\u043E\u0442\u0430, \u043C", opening.height), opening.type === "window" ? field(prefix + "bottom", "\u041E\u0442 \u043F\u043E\u043B\u0430 \u0434\u043E \u043D\u0438\u0437\u0430 \u043E\u043A\u043D\u0430, \u043C", opening.bottom) : field(prefix + "weight", "\u041C\u0430\u0441\u0441\u0430 \u043F\u043E\u043B\u043E\u0442\u043D\u0430, \u043A\u0433", opening.weight), '<label class="check"><input type="checkbox" data-key="' + prefix + 'returns"' + (opening.returns ? " checked" : "") + ">\u0423\u0447\u0435\u0441\u0442\u044C \u043F\u043B\u043E\u0449\u0430\u0434\u044C \u043E\u0442\u043A\u043E\u0441\u043E\u0432</label>") + "</div>";
+    }).join("") + '<div class="actions" style="margin-top:10px">' + button("add-opening", "\uFF0B \u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043F\u0440\u043E\u0451\u043C") + "</div>";
+  }
+  function opened(root) {
+    return [...root.querySelectorAll("details")].filter((d) => d.open).map((d) => d.querySelector("summary")?.textContent?.split(" \xB7 ")[0]);
+  }
+  function reopen(root, openedNames) {
+    for (const item of root.querySelectorAll("details"))
+      item.open = openedNames.includes(item.querySelector("summary")?.textContent?.split(" \xB7 ")[0]);
+  }
+  function sidebar() {
+    element("items").innerHTML = state.items.map((input) => '<button type="button" class="item" data-action="select" data-value="' + esc(input.id) + '" aria-current="' + (input.id === state.active) + '">' + esc(input.name) + "<small>" + esc(system(input)) + " \xB7 " + esc(kinds[input.kind]) + "</small></button>").join("");
+  }
+  chooser.innerHTML = Object.entries(kinds).map(([key, label]) => button("new", label, key)).join("");
+  function renderEditor() {
+    const input = current();
+    const details = opened(editor);
+    if (!input) {
+      editor.innerHTML = '<p class="note">\u0414\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u043E\u0431\u043B\u0438\u0446\u043E\u0432\u043A\u0443 \u0441\u0442\u0435\u043D\u044B, \u043F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0443 \u0438\u043B\u0438 \u043F\u043E\u0442\u043E\u043B\u043E\u043A.</p>';
+      return;
+    }
+    const flat = input.kind === "ceiling";
+    const areaLabel = input.kind === "partition" ? "\u041F\u043B\u043E\u0449\u0430\u0434\u044C \u043E\u0434\u043D\u043E\u0439 \u0441\u0442\u043E\u0440\u043E\u043D\u044B \u043F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0438, \u043C\xB2" : "\u041F\u043B\u043E\u0449\u0430\u0434\u044C \u043A\u043E\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u0438, \u043C\xB2";
+    const modeArea = input.mode === "area";
+    const modes = '<div class="switch">' + button("mode", "\u0420\u0430\u0441\u0447\u0451\u0442 \u043F\u043E \u0437\u0430\u043C\u0435\u0440\u0430\u043C", "measure", !modeArea) + button("mode", "\u0411\u044B\u0441\u0442\u0440\u0430\u044F \u043E\u0446\u0435\u043D\u043A\u0430 \u043F\u043E \u043F\u043B\u043E\u0449\u0430\u0434\u0438", "area", modeArea) + "</div>";
+    const width = input.widthMode === "area";
+    const dimensions = modeArea ? field("area", areaLabel, input.area) : flat ? fields(field("length", "\u0414\u043B\u0438\u043D\u0430 \u043F\u043E\u043C\u0435\u0449\u0435\u043D\u0438\u044F, \u043C", input.length), field("width", "\u0428\u0438\u0440\u0438\u043D\u0430 \u043F\u043E\u043C\u0435\u0449\u0435\u043D\u0438\u044F, \u043C", input.width), field("drop", "\u041E\u043F\u0443\u0441\u043A\u0430\u043D\u0438\u0435 \u043F\u043E\u0442\u043E\u043B\u043A\u0430, \u043C\u043C", input.drop), field("extra", "\u0414\u043E\u043F. \u0440\u0430\u0441\u043F\u0440\u0435\u0434\u0435\u043B\u0451\u043D\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0443\u0437\u043A\u0430, \u043A\u0433/\u043C\xB2", input.extra), select("slab", "\u041F\u0435\u0440\u0435\u043A\u0440\u044B\u0442\u0438\u0435", input.slab, supportOptions)) : fields(select("widthMode", "\u0418\u0441\u0445\u043E\u0434\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0440\u044B", input.widthMode, [["length", "\u0414\u043B\u0438\u043D\u0430 \u0438 \u0432\u044B\u0441\u043E\u0442\u0430"], ["area", "\u041F\u043B\u043E\u0449\u0430\u0434\u044C \u0434\u043E \u0432\u044B\u0447\u0435\u0442\u0430 \u0438 \u0432\u044B\u0441\u043E\u0442\u0430"]]), width ? field("area", areaLabel, input.area) : field("length", "\u0414\u043B\u0438\u043D\u0430, \u043C", input.length), field("height", "\u0412\u044B\u0441\u043E\u0442\u0430, \u043C", input.height));
+    const layerLabels = flat ? ["1 \u0441\u043B\u043E\u0439 \xB7 \u041F 112.1", "2 \u0441\u043B\u043E\u044F \xB7 \u041F 112.2"] : input.kind === "partition" ? ["\u041F\u043E 1 \u0441\u043B\u043E\u044E \u0441 \u043A\u0430\u0436\u0434\u043E\u0439 \u0441\u0442\u043E\u0440\u043E\u043D\u044B", "\u041F\u043E 2 \u0441\u043B\u043E\u044F \u0441 \u043A\u0430\u0436\u0434\u043E\u0439 \u0441\u0442\u043E\u0440\u043E\u043D\u044B"] : ["1 \u0441\u043B\u043E\u0439 \u0441 \u043E\u0434\u043D\u043E\u0439 \u0441\u0442\u043E\u0440\u043E\u043D\u044B", "2 \u0441\u043B\u043E\u044F \u0441 \u043E\u0434\u043D\u043E\u0439 \u0441\u0442\u043E\u0440\u043E\u043D\u044B"];
+    const layers = '<h3>\u041E\u0431\u0448\u0438\u0432\u043A\u0430</h3><div class="switch">' + layerLabels.map((label, i) => button("layer", label, String(i + 1), input.layers === i + 1)).join("") + "</div>";
+    const stock = fields(select("board", "\u041A\u041D\u0410\u0423\u0424-\u043B\u0438\u0441\u0442 \u0413\u0421\u041F-\u0410, 12,5 \u043C\u043C", input.board, [[2500, "2500 \xD7 1200 \u043C\u043C"], [2e3, "2000 \xD7 1200 \u043C\u043C"]]), ...flat ? [select("ceilingStock", "\u0414\u043B\u0438\u043D\u0430 \u0437\u0430\u0433\u043E\u0442\u043E\u0432\u043A\u0438 \u041F\u041F, \u043C\u043C", input.ceilingStock, lengths)] : [
+      select("section", "\u0428\u0438\u0440\u0438\u043D\u0430 \u041F\u0421 / \u041F\u041D, \u043C\u043C", input.section, options([50, 75, 100])),
+      select("step", "\u0428\u0430\u0433 \u0441\u0442\u043E\u0435\u043A, \u043C\u043C", input.step, options([400, 600])),
+      select("guide", "\u0414\u043B\u0438\u043D\u0430 \u0437\u0430\u0433\u043E\u0442\u043E\u0432\u043A\u0438 \u041F\u041D, \u043C\u043C", input.guide, lengths),
+      select("stud", "\u0414\u043B\u0438\u043D\u0430 \u0437\u0430\u0433\u043E\u0442\u043E\u0432\u043A\u0438 \u041F\u0421, \u043C\u043C", input.stud, lengths)
+    ]);
+    const sideOptions = [["wall", "\u041F\u0440\u0438\u043C\u044B\u043A\u0430\u043D\u0438\u0435 \u043A \u0441\u0442\u0435\u043D\u0435"], ["free", "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u044B\u0439 \u043A\u0440\u0430\u0439"]];
+    const joints = fields(select("left", "\u041B\u0435\u0432\u044B\u0439 \u043A\u0440\u0430\u0439", input.left, sideOptions), select("right", "\u041F\u0440\u0430\u0432\u044B\u0439 \u043A\u0440\u0430\u0439", input.right, sideOptions));
+    const mounts = Object.entries({ floor: "\u041F\u043E\u043B", top: "\u041F\u043E\u0442\u043E\u043B\u043E\u043A", left: "\u041B\u0435\u0432\u0430\u044F \u0441\u0442\u0435\u043D\u0430", right: "\u041F\u0440\u0430\u0432\u0430\u044F \u0441\u0442\u0435\u043D\u0430" }).map(([key, label]) => {
+      const mount = input.mounts[key];
+      return '<p class="muted">' + esc(label) + "</p>" + fields(select("mount." + key + ".support", "\u041E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u0435", mount.support, supportOptions), select("mount." + key + ".fixing", "\u041A\u0440\u0435\u043F\u0451\u0436 \u043F\u0440\u043E\u0444\u0438\u043B\u044F", mount.fixing, fixOptions));
+    }).join("");
+    const top = detail("\u0420\u0430\u0437\u043C\u0435\u0440 \u0432\u0435\u0440\u0445\u043D\u0435\u0439 \u0447\u0430\u0441\u0442\u0438 \u043D\u043E\u043D\u0438\u0443\u0441\u0430", '<p class="note">\u0410\u0432\u0442\u043E\u043F\u043E\u0434\u0431\u043E\u0440 \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u0442 \u0432\u0430\u0440\u0438\u0430\u043D\u0442 400 \u043C\u043C. \u0414\u043B\u044F \u0434\u0440\u0443\u0433\u043E\u0439 \u0432\u0435\u0440\u0445\u043D\u0435\u0439 \u0434\u0435\u0442\u0430\u043B\u0438 \u041A\u041D\u0410\u0423\u0424 (200\u20131000 \u043C\u043C, \u0448\u0430\u0433 100 \u043C\u043C) \u0437\u0430\u0434\u0430\u0439\u0442\u0435 \u0434\u043B\u0438\u043D\u0443 \u0438 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0439 \u0440\u0430\u0431\u043E\u0447\u0438\u0439 \u0434\u0438\u0430\u043F\u0430\u0437\u043E\u043D \u0434\u043E \u0432\u0435\u0440\u0445\u043D\u0435\u0433\u043E \u0443\u0440\u043E\u0432\u043D\u044F \u043A\u0430\u0440\u043A\u0430\u0441\u0430.</p>' + fields(field("topLength", "\u0414\u043B\u0438\u043D\u0430 \u0432\u0435\u0440\u0445\u043D\u0435\u0439 \u0434\u0435\u0442\u0430\u043B\u0438, \u043C\u043C", input.topLength), field("topMin", "\u041D\u0438\u0436\u043D\u044F\u044F \u0433\u0440\u0430\u043D\u0438\u0446\u0430, \u043C\u043C", input.topMin), field("topMax", "\u0412\u0435\u0440\u0445\u043D\u044F\u044F \u0433\u0440\u0430\u043D\u0438\u0446\u0430, \u043C\u043C", input.topMax)));
+    editor.innerHTML = '<div class="editor-head"><div><h2>' + esc(flat ? "\u041F\u043E\u0442\u043E\u043B\u043E\u043A \u043D\u0430 \u043D\u043E\u043D\u0438\u0443\u0441-\u043F\u043E\u0434\u0432\u0435\u0441\u0430\u0445" : kinds[input.kind]) + '</h2><span class="badge">\u041A\u041D\u0410\u0423\u0424 ' + esc(system(input)) + '</span></div><div class="actions">' + button("duplicate", "\u0414\u0443\u0431\u043B\u0438\u0440\u043E\u0432\u0430\u0442\u044C") + button("remove", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C", "", void 0, "danger") + '</div></div><div class="fields">' + field("name", "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u043A\u043E\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u0438", input.name, "text") + "</div>" + modes + dimensions + (flat && !modeArea ? '<p class="note">\u041E\u043F\u0443\u0441\u043A\u0430\u043D\u0438\u0435 \u0438\u0437\u043C\u0435\u0440\u044F\u0435\u0442\u0441\u044F \u043E\u0442 \u043D\u0438\u0436\u043D\u0435\u0439 \u043F\u043E\u0432\u0435\u0440\u0445\u043D\u043E\u0441\u0442\u0438 \u043F\u0435\u0440\u0435\u043A\u0440\u044B\u0442\u0438\u044F \u0434\u043E \u043B\u0438\u0446\u0435\u0432\u043E\u0439 \u043F\u043E\u0432\u0435\u0440\u0445\u043D\u043E\u0441\u0442\u0438 \u0433\u043E\u0442\u043E\u0432\u043E\u0433\u043E \u043F\u043E\u0442\u043E\u043B\u043A\u0430.</p>' : "") + '<div class="details-block">' + layers + stock + "</div>" + (flat ? modeArea ? "" : top : joints + (modeArea ? "" : detail("\u0414\u0432\u0435\u0440\u0438 \u0438 \u043E\u043A\u043D\u0430" + (input.openings.length ? " \xB7 " + input.openings.length : ""), openingEditor(input)) + detail("\u041E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u044F \u0438 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F", mounts)));
+    reopen(editor, details);
+  }
+  var packLabels = { tapeRoll: "\u0414\u043B\u0438\u043D\u0430 \u0440\u0443\u043B\u043E\u043D\u0430, \u043C", screwPack: "\u0428\u0443\u0440\u0443\u043F\u043E\u0432 \u0432 \u0443\u043F\u0430\u043A\u043E\u0432\u043A\u0435, \u0448\u0442.", anchorPack: "\u0410\u043D\u043A\u0435\u0440\u043E\u0432 / \u0434\u044E\u0431\u0435\u043B\u0435\u0439 \u0432 \u0443\u043F\u0430\u043A\u043E\u0432\u043A\u0435, \u0448\u0442.", fittingPack: "\u0421\u043E\u0435\u0434\u0438\u043D\u0438\u0442\u0435\u043B\u0435\u0439 / \u0434\u0435\u0442\u0430\u043B\u0435\u0439 \u0432 \u0443\u043F\u0430\u043A\u043E\u0432\u043A\u0435, \u0448\u0442." };
+  function settingsMarkup() {
+    return detail("\u0420\u0443\u043B\u043E\u043D\u044B \u0438 \u0443\u043F\u0430\u043A\u043E\u0432\u043A\u0438", fields(...Object.entries(packLabels).map(([key, label]) => field("settings." + key, label, state.settings[key]))));
+  }
+  shopping.innerHTML = '<div class="section-head"><h2>\u041E\u0431\u0449\u0430\u044F \u0437\u0430\u043A\u0443\u043F\u043A\u0430</h2><div class="actions">' + button("copy", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u043F\u0438\u0441\u043E\u043A \u0437\u0430\u043A\u0443\u043F\u043A\u0438", "", void 0, "primary") + button("print", "\u041F\u0435\u0447\u0430\u0442\u044C / PDF") + "</div></div>" + settingsMarkup() + '<div id="purchaseRows"></div>';
+  function assess() {
+    const results = state.items.map(calculate);
+    return { results, data: purchase(results, state.settings) };
+  }
+  function renderResults() {
+    const { results, data } = assess();
+    const selected = results.find((item) => item.input.id === state.active);
+    const resultOpen = opened(result), rowsRoot = element("purchaseRows"), rowsOpen = opened(rowsRoot);
+    result.innerHTML = selected ? renderResult(selected, state.settings, selection) + cuts(data, selected.input.id) : '<p class="note">\u0414\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u043A\u043E\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044E, \u0447\u0442\u043E\u0431\u044B \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u0441\u0445\u0435\u043C\u0443 \u0438 \u0432\u0435\u0434\u043E\u043C\u043E\u0441\u0442\u044C.</p>';
+    rowsRoot.innerHTML = (data.partial ? '<p class="notice">\u0412\u0435\u0434\u043E\u043C\u043E\u0441\u0442\u044C \u043E\u0431\u044A\u0435\u043A\u0442\u0430 \u0447\u0430\u0441\u0442\u0438\u0447\u043D\u0430\u044F. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0437\u0430\u043C\u0435\u0447\u0430\u043D\u0438\u044F \u0432 \u0440\u0430\u0441\u0447\u0451\u0442\u0430\u0445 \u043A\u043E\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u0439.</p>' : "") + table(data.rows) + (data.estimates.length ? "<h3>\u041E\u0440\u0438\u0435\u043D\u0442\u0438\u0440 \u043F\u043E \u043A\u043E\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044F\u043C \u0431\u0435\u0437 \u0437\u0430\u043C\u0435\u0440\u043E\u0432</h3>" + table(data.estimates) : "") + (results.length ? '<p class="note">\u0417\u0430\u043F\u0430\u0441 10% \u0434\u043E\u0431\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u043A \u043E\u0431\u0449\u0435\u0439 \u0431\u0430\u0437\u0435. \u041A\u0430\u0440\u0442\u0430 \u0440\u0430\u0441\u043A\u0440\u043E\u044F \u043E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u0435\u0442 \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u0438\u043C\u044B\u0435 \u043E\u0441\u0442\u0430\u0442\u043A\u0438. \u0412\u0435\u0434\u043E\u043C\u043E\u0441\u0442\u0438 \u043F\u043E \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u043C \u043A\u043E\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044F\u043C \u0440\u0430\u0441\u0441\u0447\u0438\u0442\u0430\u043D\u044B \u043A\u0430\u043A \u0441\u0430\u043C\u043E\u0441\u0442\u043E\u044F\u0442\u0435\u043B\u044C\u043D\u044B\u0435 \u0437\u0430\u043A\u0430\u0437\u044B.</p>' : "") + cuts(data) + (results.length ? detail("\u0412\u0435\u0434\u043E\u043C\u043E\u0441\u0442\u0438 \u043F\u043E \u043A\u043E\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044F\u043C", results.map((item) => "<h3>" + esc(item.input.name) + "</h3>" + table(item.input.mode === "area" ? purchase([item], state.settings).estimates : purchase([item], state.settings).rows)).join("")) : "");
+    reopen(result, resultOpen);
+    reopen(rowsRoot, rowsOpen);
+  }
+  element("sources").innerHTML = '<p class="note">\u0422\u0430\u0431\u043B\u0438\u0446\u044B \u041A\u041D\u0410\u0423\u0424 \u0437\u0430\u0434\u0430\u044E\u0442 \u0440\u0430\u0441\u0445\u043E\u0434 \u0432 \u0431\u044B\u0441\u0442\u0440\u043E\u0439 \u043E\u0446\u0435\u043D\u043A\u0435 \u0438 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u043E\u0439 \u0441\u0438\u0441\u0442\u0435\u043C\u044B. \u041F\u0440\u0438 \u0437\u0430\u043C\u0435\u0440\u0430\u0445 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B \u0441\u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044F \u043F\u043E \u0433\u0435\u043E\u043C\u0435\u0442\u0440\u0438\u0438 \u0438 \u043A\u0430\u0440\u0442\u0435 \u0440\u0430\u0441\u043A\u0440\u043E\u044F. \u0417\u0430\u043F\u0430\u0441 10% \u0438 \u0443\u043F\u0430\u043A\u043E\u0432\u043A\u0438 \u043E\u0442\u043D\u043E\u0441\u044F\u0442\u0441\u044F \u043A \u0437\u0430\u043A\u0443\u043F\u043A\u0435.</p><ul>' + Object.values(sources).map(([name, url]) => '<li><a href="' + esc(url) + '" target="_blank" rel="noreferrer">' + esc(name) + "</a></li>").join("") + "</ul>";
+  function updateValue(target) {
+    const key = target.dataset.key;
+    if (!key)
+      return;
+    const [zone, index, property] = key.split(".");
+    const input = current();
+    if (zone === "settings")
+      state.settings[index] = target.value;
+    else if (input && zone === "mount")
+      Object.assign(input.mounts[index], { [property]: target.value });
+    else if (input && zone === "opening") {
+      const opening = input.openings[Number(index)];
+      if (opening)
+        Object.assign(opening, { [property]: target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target.value });
+    } else if (input) {
+      const numeric = ["board", "section", "step", "guide", "stud", "ceilingStock"].includes(key);
+      Object.assign(input, { [key]: numeric ? Number(target.value) : target.value });
+    }
+    persist();
+    if (key === "name")
+      sidebar();
+    if (key === "widthMode" || key.endsWith(".type"))
+      renderEditor();
+    renderResults();
+  }
+  document.addEventListener("input", (event) => {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement)
+      updateValue(event.target);
+  });
+  var toastTimer = 0;
+  function tell(message) {
+    const box = element("actionStatus");
+    box.textContent = message;
+    box.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => box.hidden = true, 4200);
+  }
+  async function copy() {
+    const { data } = assess();
+    const lines = (rows) => rows.map((row2) => row2.label + " \u2014 " + buyText(row2));
+    const text = [
+      data.partial ? "\u041A\u0430\u043B\u044C\u043A\u0443\u043B\u044F\u0442\u043E\u0440 \u0433\u0438\u043F\u0441\u043E\u043A\u0430\u0440\u0442\u043E\u043D\u0430 \xB7 \u0447\u0430\u0441\u0442\u0438\u0447\u043D\u0430\u044F \u0432\u0435\u0434\u043E\u043C\u043E\u0441\u0442\u044C" : "\u041A\u0430\u043B\u044C\u043A\u0443\u043B\u044F\u0442\u043E\u0440 \u0433\u0438\u043F\u0441\u043E\u043A\u0430\u0440\u0442\u043E\u043D\u0430 \xB7 \u0441\u043F\u0438\u0441\u043E\u043A \u0437\u0430\u043A\u0443\u043F\u043A\u0438",
+      ...lines(data.rows),
+      ...data.estimates.length ? ["\u041E\u0440\u0438\u0435\u043D\u0442\u0438\u0440\u043E\u0432\u043E\u0447\u043D\u0430\u044F \u043E\u0446\u0435\u043D\u043A\u0430 \u043F\u043E \u043F\u043B\u043E\u0449\u0430\u0434\u0438", ...lines(data.estimates)] : []
+    ].join("\n");
+    try {
+      if (!data.rows.length && !data.estimates.length) {
+        tell("\u0414\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0434\u043B\u044F \u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F.");
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      tell("\u0421\u043F\u0438\u0441\u043E\u043A \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D");
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("aria-label", "\u0421\u043F\u0438\u0441\u043E\u043A \u0434\u043B\u044F \u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F");
+      element("purchaseRows").prepend(area);
+      area.focus();
+      area.select();
+      tell("\u0412\u044B\u0434\u0435\u043B\u0435\u043D\u043D\u044B\u0439 \u0442\u0435\u043A\u0441\u0442 \u043C\u043E\u0436\u043D\u043E \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0432\u0440\u0443\u0447\u043D\u0443\u044E");
+    }
+  }
+  var defaultOpening = () => ({ type: "door", x: "1,4", width: "0,9", height: "2", bottom: "0,9", weight: "25", returns: false });
+  function showPrint() {
+    const nodes = [...document.querySelectorAll("details")].filter((item) => !item.open);
+    nodes.forEach((item) => item.open = true);
+    window.print();
+    nodes.forEach((item) => item.open = false);
+  }
+  document.addEventListener("click", (event) => {
+    const button2 = event.target.closest("button[data-action]");
+    const act = button2?.dataset.action, value = button2?.dataset.value ?? "";
+    if (!act)
+      return;
+    const input = current();
+    if (act === "add") {
+      chooser.hidden = !chooser.hidden;
+      return;
+    }
+    if (act === "copy") {
+      void copy();
+      return;
+    }
+    if (act === "print") {
+      showPrint();
+      return;
+    }
+    if (act === "new") {
+      const added = makeInput(value);
+      state.items.push(added);
+      state.active = added.id;
+      chooser.hidden = true;
+      selection = "1:1";
+    } else if (act === "select") {
+      state.active = value;
+      selection = "1:1";
+    } else if (act === "duplicate" && input) {
+      const created = { ...structuredClone(input), id: crypto.randomUUID(), name: input.name + " (\u043A\u043E\u043F\u0438\u044F)" };
+      state.items.push(created);
+      state.active = created.id;
+    } else if (act === "remove" && input) {
+      if (!window.confirm("\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u043A\u043E\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044E \xAB" + input.name + "\xBB?"))
+        return;
+      const index = state.items.indexOf(input);
+      state.items.splice(index, 1);
+      state.active = state.items[Math.min(index, state.items.length - 1)]?.id ?? "";
+    } else if (act === "mode" && input)
+      input.mode = value;
+    else if (act === "layer" && input)
+      input.layers = Number(value);
+    else if (act === "add-opening" && input)
+      input.openings.push(defaultOpening());
+    else if (act === "remove-opening" && input)
+      input.openings.splice(Number(value), 1);
+    else if (act === "plan") {
+      selection = value;
+      renderResults();
+      return;
+    }
+    persist();
+    sidebar();
+    renderEditor();
+    renderResults();
+    if (act === "add-opening")
+      editor.querySelectorAll("details")[0]?.setAttribute("open", "");
+  });
+  sidebar();
+  renderEditor();
+  renderResults();
+})();
+</script>
+</body>
+</html>
