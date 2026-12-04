@@ -8,11 +8,12 @@ const fmt = (n:number) => esc(format(n));
 
 export function table(rows: PurchaseRow[]) {
   if (!rows.length) return '<p class="note">Здесь появятся материалы после ввода замеров.</p>';
-  return '<div class="table-wrap" tabindex="0" aria-label="Ведомость материалов"><table><thead><tr><th>Материал</th><th>База</th><th>С запасом 10%</th><th>К покупке</th></tr></thead><tbody>'
-    + rows.map(row => '<tr><td>'+esc(row.label)+'</td><td>'+fmt(row.qty)+' '+row.unit+'</td><td>'+fmt(row.reserve)+' '+row.unit+'</td><td><strong>'+esc(buyText(row))+'</strong></td></tr>').join('')
+  return '<div class="table-wrap" role="region" tabindex="0" aria-label="Ведомость материалов"><table><thead><tr><th>Материал</th><th>База</th><th>С запасом 10%</th><th>К покупке</th></tr></thead><tbody>'
+    + rows.map(row => '<tr><td>'+esc(row.label)+'</td><td>'+fmt(row.qty)+' '+row.unit+'</td><td>'+fmt(row.reserve)+' '+row.unit+'</td><td><strong'+(row.invalidPack?' class="cell-error"':'')+'>'+esc(buyText(row))+'</strong></td></tr>').join('')
     + '</tbody></table></div>';
 }
 export function buyText(row: PurchaseRow) {
+  if (row.invalidPack) return 'Уточните упаковку (нужно ' + format(row.needed) + ' ' + row.unit + ')';
   const total = format(row.buy) + ' ' + row.unit;
   if (row.pack === 'tapeRoll') return format(row.boxes) + ' рул. × ' + format(row.size) + ' м';
   return row.size === 1 ? total : format(row.boxes) + ' уп. × ' + format(row.size) + ' шт. (' + total + ')';
@@ -25,7 +26,7 @@ function stats(result: Result) {
   const entries = Object.entries(result.stats);
   if (!entries.length && !result.tape) return '';
   const metrics = [...entries,...(result.tape ? Object.entries(result.tape).map(([place,value]) => ['Лента · '+place,format(value)+' м'] as const) : [])];
-  return '<details class="details-block"><summary>Каркас, крепёж и примыкания</summary><div class="table-wrap"><table><tbody>'
+  return '<details class="details-block"><summary>Каркас, крепёж и примыкания</summary><div class="table-wrap" role="region" tabindex="0" aria-label="Каркас, крепёж и примыкания"><table><tbody>'
     + metrics.map(([key,value])=>'<tr><td>'+esc(key)+'</td><td>'+ (typeof value === 'number'?fmt(value):esc(value)) +'</td></tr>').join('')
     + '</tbody></table></div></details>';
 }
@@ -50,8 +51,8 @@ function plan(result: Result, selection: string) {
   const holes=result.holes.map(hole=>'<rect x="'+hole.x+'" y="'+rectY(hole.y,hole.h)+'" width="'+hole.w+'" height="'+hole.h+'" fill="black"/>').join('');
   const marks = result.points.map(point => '<circle cx="'+point.x+'" cy="'+vertical(point.y)+'" r="'+stroke*(point.type==='hanger'?3.5:2.1)+'" fill="'+pointColor[point.type]+'"/>').join('');
   const choices=[...new Set(result.sheets.map(piece=>piece.face+':'+piece.layer))];
-  const choose=choices.length?'<div class="switch" aria-label="Сторона и слой схемы"><button class="button" data-action="plan" data-value="frame" aria-pressed="'+(selection==='frame')+'">Каркас</button>'
-    +choices.map(choice=>{const [side,layer]=choice.split(':');return '<button class="button" data-action="plan" data-value="'+choice+'" aria-pressed="'+(selection===choice)+'">'+(upright?'Сторона '+side+' · ':'')+'Слой '+layer+'</button>';}).join('')+'</div>':'';
+  const choose=choices.length?'<div class="switch" aria-label="Сторона и слой схемы"><button type="button" class="button" data-action="plan" data-value="frame" aria-pressed="'+(selection==='frame')+'">Каркас</button>'
+    +choices.map(choice=>{const [side,layer]=choice.split(':');return '<button type="button" class="button" data-action="plan" data-value="'+choice+'" aria-pressed="'+(selection===choice)+'">'+(upright?'Сторона '+side+' · ':'')+'Слой '+layer+'</button>';}).join('')+'</div>':'';
   const lines=result.lines.map(line=>'<line x1="'+line.x1+'" y1="'+vertical(line.y1)+'" x2="'+line.x2+'" y2="'+vertical(line.y2)+'" stroke="'+lineColor[line.type]+'" opacity="'+(show.length?.48:.95)+'" stroke-width="'+stroke*1.5+'"/>').join('');
   return '<details class="details-block diagram"><summary>'+(upright?'Схема каркаса и листов':'План потолка')+'</summary>'+choose
     +'<div class="drawing"><svg viewBox="'+[-stroke*2,-stroke*2,width+stroke*4,height+stroke*4].join(' ')+'" role="img" aria-label="Схема в масштабе '+width+' на '+height+' миллиметров">'
@@ -68,7 +69,7 @@ export function cuts(data: ReturnType<typeof purchase>, owner?: string) {
   const sheets = data.sheets.filter(sheet=>!owner||sheet.cuts.some(cut=>cut.piece.owner===owner));
   const profiles = data.profiles.filter(bin=>!owner||bin.cuts.some(cut=>cut.owner===owner));
   if (!sheets.length&&!profiles.length) return '';
-  const head='<div class="table-wrap" tabindex="0"><table class="cut-table"><thead><tr><th>Заготовка</th><th>Детали</th><th>Остатки</th></tr></thead><tbody>';
+  const head='<div class="table-wrap" role="region" tabindex="0" aria-label="Карта раскроя"><table class="cut-table"><thead><tr><th>Заготовка</th><th>Детали</th><th>Остатки</th></tr></thead><tbody>';
   const tail='</tbody></table></div>';
   const item=(id:string,description:string,remainder:string)=>'<tr><td>'+id+'</td><td><ul>'+description+'</ul></td><td>'+remainder+'</td></tr>';
   const dims=(w:number,h:number)=>esc(w+' × '+h+' мм');
@@ -88,13 +89,20 @@ export function cuts(data: ReturnType<typeof purchase>, owner?: string) {
 
 export function renderResult(result: Result, settings: Settings, selection: string) {
   const own=purchase([result],settings);
-  const notices=result.issues.length ? '<div class="notice"><strong>'+(result.input.mode==='area'?'Ориентировочная оценка':'Ведомость частичная')+'</strong><ul>'
+  const rows=result.input.mode==='area'?own.estimates:own.rows;
+  const hardError=!result.area && result.issues.length>0;
+  const notices=result.issues.length ? '<div class="notice'+(hardError?' error':'')+'"'+(hardError?' role="alert"':'')+'><strong>'
+    +(hardError?'Ошибка в исходных данных':result.input.mode==='area'?'Ориентировочная оценка':'Ведомость частичная')+'</strong><ul>'
     +result.issues.map(text=>'<li>'+esc(text)+'</li>').join('')+'</ul></div>':'';
+  const packNotice=own.settingIssues.length && rows.some(row=>row.invalidPack)
+    ? '<div class="notice error" role="alert"><strong>Некорректные настройки упаковок</strong><ul>'
+      +own.settingIssues.map(text=>'<li>'+esc(text)+'</li>').join('')+'</ul></div>'
+    : '';
   return '<div class="section-head"><div><h2>'+esc(result.input.name)+'</h2><span class="badge">КНАУФ '+esc(result.code)+'</span></div></div>'
     +(result.area?'<div class="metrics">'+metric('Площадь конструкции',result.area)+metric('После вычета проёмов',result.net)+metric('Обшивка всех сторон и слоёв',result.skin)+'</div>':'')
     +(result.width?'<p class="note">Размер плоскости '+fmt(result.width/1000)+' × '+fmt(result.height/1000)+' м'+(result.returns?' · откосы '+fmt(result.returns)+' м²':'')+'</p>':'')
     +notices+(result.alternative?'<p class="note">Табличный вариант: '+esc(result.alternative.label)
     +'</p><button class="button" type="button" data-action="alternative">Пересчитать по табличной конфигурации</button>':'')
     +result.notes.map(text=>'<p class="note">'+esc(text)+'</p>').join('')
-    +plan(result,selection)+stats(result)+table(result.input.mode==='area'?own.estimates:own.rows);
+    +plan(result,selection)+stats(result)+packNotice+table(rows);
 }

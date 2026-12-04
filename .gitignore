@@ -3,4 +3,6 @@ node_modules/
 .compiled/
 docs/js/
 docs/styles.css
+test-results/
+playwright-report/
 .DS_Store

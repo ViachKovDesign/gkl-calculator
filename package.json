@@ -6,9 +6,11 @@
   "scripts": {
     "build": "tsc && node scripts/build.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
+    "test:e2e": "npm run build && playwright test",
     "start": "node scripts/serve.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "esbuild": "0.28.1",
     "typescript": "5.9.3"
   }

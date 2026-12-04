@@ -4,10 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172f2b">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Статический калькулятор гипсокартона КНАУФ: расчёт облицовок С 625 / С 626, перегородок С 111 / С 112 и потолков П 112, карта раскроя и общая ведомость закупки.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23172f2b'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='700' fill='%23c8e798'%3E%D0%93%D0%9A%3C/text%3E%3C/svg%3E">
   <title>Калькулятор гипсокартона</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#workspace">Перейти к замерам</a>
   <header class="mast">
     <div class="wrap mast-inner">
       <div class="identity"><span class="mark" aria-hidden="true">ГК</span><span>Калькулятор гипсокартона</span></div>
@@ -21,17 +25,24 @@
     </div>
   </section>
   <main class="wrap" id="workspace">
-    <div class="workspace-title"><div><h2>Конструкции объекта</h2><p id="saveStatus">Замеры сохраняются на устройстве</p></div><a class="button subtle" href="#shopping">К закупке ↓</a></div>
+    <noscript>
+      <div class="notice error">
+        <strong>Для работы калькулятора требуется JavaScript.</strong>
+        <p>Включите JavaScript в настройках браузера и обновите страницу, чтобы выполнять расчёты и сохранять замеры.</p>
+      </div>
+    </noscript>
+    <div class="workspace-title"><div><h2>Конструкции объекта</h2><p id="saveStatus" role="status">Замеры сохраняются на устройстве</p></div><a class="button subtle" href="#shopping">К закупке ↓</a></div>
+    <div id="storageNotice" class="notice" role="alert" hidden></div>
     <div class="workspace">
-      <aside class="panel rail">
+      <aside class="panel rail" aria-label="Список конструкций">
         <div id="items"></div>
-        <button class="button primary add" data-action="add" type="button">＋ Добавить конструкцию</button>
+        <button class="button primary add" data-action="add" type="button" aria-expanded="false" aria-controls="typeChooser">＋ Добавить конструкцию</button>
         <div id="typeChooser" class="type-menu" hidden></div>
       </aside>
       <section id="editor" class="panel editor" aria-label="Замеры и настройки"></section>
     </div>
     <section id="result" class="panel output" aria-label="Расчёт конструкции"></section>
-    <section id="shopping" class="panel output"></section>
+    <section id="shopping" class="panel output" aria-label="Общая закупка"></section>
     <details class="panel output" id="method"><summary>Как посчитано</summary><div id="sources"></div></details>
     <div class="snack" id="actionStatus" role="status" hidden></div>
   </main>

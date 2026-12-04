@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calculate, purchase } from '../.compiled/calc.js';
+import { calculate, purchase, validateSettings } from '../.compiled/calc.js';
 import { packProfiles, packSheets } from '../.compiled/cut.js';
 import { defaultSettings, makeInput } from '../.compiled/model.js';
+import { buyText } from '../.compiled/render.js';
 import { ceilingGrid, noniusTop } from '../.compiled/rules.js';
 
 const build = (kind, values={}) => calculate({...makeInput(kind),...values});
@@ -225,4 +226,40 @@ test('Геометрия комнаты и закупка по четырём в
     assert.equal(walls.reduce((sum,wall)=>sum+wall.area,0),lined?67.5:0);
     assert.equal(named(order(ceiling,...partitions,...walls).rows,'КНАУФ-лист').buy,expected);
   }
+});
+test('Некорректные упаковки не подменяются молча на 1 и явно помечают закупку ошибкой',()=>{
+  const wall=build('lining');
+  const bad={tapeRoll:'0',screwPack:'12,5',anchorPack:'-5',fittingPack:'abc'};
+  const errors=validateSettings(bad);
+  assert.ok(errors.tapeRoll);
+  assert.ok(errors.screwPack);
+  assert.ok(errors.anchorPack);
+  assert.ok(errors.fittingPack);
+  const res=purchase([wall],bad);
+  assert.equal(res.partial,true);
+  assert.equal(res.settingIssues.length,4);
+  const tape=named(res.rows,'Дихтунгсбанд');
+  assert.equal(tape.invalidPack,true);
+  assert.equal(tape.buy,0);
+  assert.ok(buyText(tape).includes('Уточните упаковку'));
+  const screw=named(res.rows,'Шуруп');
+  assert.equal(screw.invalidPack,true);
+  assert.ok(buyText(screw).includes('Уточните упаковку'));
+  // Независимые от упаковок позиции (листы, профили) остаются рассчитанными
+  const board=named(res.rows,'КНАУФ-лист');
+  assert.equal(board.invalidPack,false);
+  assert.ok(board.buy>0);
+});
+test('Некорректные значения размеров, нагрузки, периметра и диапазона нониуса дают явные ошибки',()=>{
+  for(const badLength of ['','0','-2','abc','50']){
+    const r=build('lining',{length:badLength});
+    assert.equal(r.area,0);
+    assert.equal(r.supplies.length,0);
+    assert.ok(r.issues.length>0);
+  }
+  const badCeilingArea=build('ceiling',{mode:'area',area:'20',extra:'-5',perimeter:'abc',drop:'470'});
+  assert.ok(badCeilingArea.issues.some(msg=>msg.includes('нагрузку')));
+  assert.ok(badCeilingArea.issues.some(msg=>msg.includes('периметр')));
+  const badManualTop=build('ceiling',{drop:'470',topLength:'450',topMin:'500',topMax:'400'});
+  assert.ok(badManualTop.issues.some(msg=>msg.includes('верхней части нониуса')));
 });

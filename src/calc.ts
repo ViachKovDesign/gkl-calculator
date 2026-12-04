@@ -1,6 +1,6 @@
 import { centered, divide, intersect, packProfiles, packSheets, type ProfilePiece, type Rect, type SheetPiece } from './cut.js';
 import { decimal, mm, system, valid, type Input, type Mount, type Settings } from './model.js';
-import { ceilingGrids, doorUA, fastenerSteps, norms, suspension, wallAlternative, wallRule } from './rules.js';
+import { ceilingGrids, doorUA, fastenerSteps, noniusLengths, norms, suspension, wallAlternative, wallRule } from './rules.js';
 
 export type Unit = 'шт.' | 'м' | 'м²';
 export interface Supply { label: string; unit: Unit; qty: number; pack?: 'tapeRoll' | 'screwPack' | 'anchorPack' | 'fittingPack' }
@@ -84,6 +84,14 @@ function hangerKit(out:Result,points:number,note?:string){
     issue(out,'Укажите опускание от перекрытия до готовой поверхности для подбора подвеса.');
     return;
   }
+  const hasManualTop = [input.topLength, input.topMin, input.topMax].some(value => value.trim() !== '');
+  if (hasManualTop) {
+    const topLength = decimal(input.topLength), topMin = decimal(input.topMin), topMax = decimal(input.topMax);
+    const validLength = noniusLengths.some(value => value === topLength);
+    if (!validLength || !valid(topMin, 1, 10000) || !valid(topMax, 1, 10000) || topMax < topMin) {
+      issue(out, 'Проверьте параметры верхней части нониуса: длина 200–1000 мм с шагом 100 мм и рабочий диапазон (нижняя граница не больше верхней).');
+    }
+  }
   const kit=suspension(input,drop);
   out.stats['До верхнего уровня основного ПП (мм)']=kit.clearance;
   out.stats['Рабочий диапазон выбранного подвеса (мм)']=kit.kind==='unknown'?'Не подтверждён':kit.min+'–'+kit.max;
@@ -126,9 +134,14 @@ function quick(out: Result) {
     row(out, twoLevel, area * 2.3, 'шт.', 'fittingPack');
     row(out, coupler, area * 0.6, 'шт.', 'fittingPack');
     const extra=decimal(input.extra);
-    hangerKit(out, area*1.3, input.extra && extra>0 ? 'Норма 1,3 шт./м² применена только как ориентир. Введите размеры для проверки шага по нагрузке.' : undefined);
-    const perimeter=decimal(input.perimeter??'');
+    if (!valid(extra,0,50)) {
+      issue(out,'Укажите доп. распределённую нагрузку от 0 до 50 кг/м².');
+    }
+    hangerKit(out, area*1.3, valid(extra,0,50) && extra>0 ? 'Норма 1,3 шт./м² применена только как ориентир. Введите размеры для проверки шага по нагрузке.' : undefined);
+    const perimeterRaw=(input.perimeter??'').trim();
+    const perimeter=decimal(perimeterRaw);
     if(valid(perimeter,0.1,1000))row(out,'Лента разделительная КНАУФ 50 мм',perimeter,'м','tapeRoll');
+    else if(perimeterRaw)issue(out,'Проверьте периметр потолка: допустимо от 0,1 до 1000 м.');
     else issue(out,'Для разделительной ленты укажите периметр потолка, м.');
     row(out, screwName(25), area * (input.layers === 2 ? 9 : 17), 'шт.', 'screwPack');
     row(out, screwName(35), area * (input.layers === 2 ? 17 : 0), 'шт.', 'screwPack');
@@ -639,23 +652,58 @@ function combine(items:Supply[]) {
   }
   return [...merged.values()];
 }
+export type SettingErrors = Partial<Record<keyof Settings, string>>;
+
+export function validateSettings(settings: Settings): SettingErrors {
+  const errors: SettingErrors = {};
+  const tape = decimal(settings.tapeRoll);
+  if (!valid(tape, 0.1, 100000)) {
+    errors.tapeRoll = 'Длина рулона: укажите число от 0,1 до 100 000 м.';
+  }
+  const intFields: Array<[Exclude<keyof Settings, 'tapeRoll'>, string]> = [
+    ['screwPack', 'Шурупов в упаковке: укажите целое число от 1 до 100 000.'],
+    ['anchorPack', 'Анкеров / дюбелей в упаковке: укажите целое число от 1 до 100 000.'],
+    ['fittingPack', 'Соединителей / деталей в упаковке: укажите целое число от 1 до 100 000.']
+  ];
+  for (const [key, message] of intFields) {
+    const value = decimal(settings[key]);
+    if (!valid(value, 1, 100000) || !Number.isInteger(value)) {
+      errors[key] = message;
+    }
+  }
+  return errors;
+}
+
 export function purchase(results:Result[], settings:Settings) {
   const sheets=packSheets(results.flatMap(result=>result.sheets));
   const profiles=packProfiles(results.flatMap(result=>result.profiles));
+  const settingErrors=validateSettings(settings);
+  const invalidPacks=Object.keys(settingErrors) as (keyof Settings)[];
+  const settingIssues=invalidPacks.map(key=>settingErrors[key]!).filter(Boolean);
   const exact=combine([...results.filter(result=>result.input.mode==='measure').flatMap(result=>result.supplies),
     ...sheets.map(sheet=>({label:boardName(sheet.stock,sheet.material),qty:1,unit:'шт.' as const})),
     ...profiles.map(piece=>({label:piece.material+' · '+piece.stock+' мм',qty:1,unit:'шт.' as const}))]);
   const estimate=combine(results.filter(result=>result.input.mode==='area').flatMap(result=>result.supplies));
   function totals(items:Supply[]) {
     return items.map(item=>{
-      const supplied=item.pack?decimal(settings[item.pack]):1;
-      const size=valid(supplied,item.pack==='tapeRoll'?0.1:1,100000)
-        && (item.pack==='tapeRoll'||Number.isInteger(supplied)) ? supplied : 1;
       const reserve=round(item.qty*1.1);
       const needed=item.unit==='шт.'?ceil(reserve):reserve;
-      return {...item,qty:round(item.qty),reserve,needed,size,boxes:ceil(needed/size),buy:round(ceil(needed/size)*size)};
+      if (item.pack && settingErrors[item.pack]) {
+        return {...item,qty:round(item.qty),reserve,needed,size:0,boxes:0,buy:0,invalidPack:true};
+      }
+      const size=item.pack?decimal(settings[item.pack]):1;
+      return {...item,qty:round(item.qty),reserve,needed,size,boxes:ceil(needed/size),buy:round(ceil(needed/size)*size),invalidPack:false};
     });
   }
-  return {sheets,profiles,rows:totals(exact),estimates:totals(estimate),partial:results.some(result=>result.issues.length>0)};
+  return {
+    sheets,
+    profiles,
+    rows:totals(exact),
+    estimates:totals(estimate),
+    partial:results.some(result=>result.issues.length>0)||settingIssues.length>0,
+    settingErrors,
+    settingIssues,
+    invalidPacks
+  };
 }
 export type PurchaseRow = ReturnType<typeof purchase>['rows'][number];
