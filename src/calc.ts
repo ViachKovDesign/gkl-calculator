@@ -1,8 +1,8 @@
 import { centered, divide, intersect, packProfiles, packSheets, type ProfilePiece, type Rect, type SheetPiece } from './cut.js';
 import { decimal, mm, system, valid, type Input, type Mount, type Settings } from './model.js';
-import { ceilingGrid, doorUA, fastenerSteps, noniusTop, norms, wallHeightLimit } from './rules.js';
+import { ceilingGrids, doorUA, fastenerSteps, norms, suspension, wallAlternative, wallRule } from './rules.js';
 
-export type Unit = 'шт.' | 'м';
+export type Unit = 'шт.' | 'м' | 'м²';
 export interface Supply { label: string; unit: Unit; qty: number; pack?: 'tapeRoll' | 'screwPack' | 'anchorPack' | 'fittingPack' }
 interface Segment { x1: number; y1: number; x2: number; y2: number; type: 'main' | 'carrier' | 'stud' | 'rail' | 'ua' }
 interface Point { x: number; y: number; type: 'hanger' | 'join' | 'splice' }
@@ -10,16 +10,17 @@ export interface Result {
   input: Input; code: string; width: number; height: number; area: number; net: number; skin: number; returns: number;
   issues: string[]; notes: string[]; holes: Rect[]; sheets: SheetPiece[]; profiles: ProfilePiece[];
   lines: Segment[]; points: Point[]; supplies: Supply[]; tape?: Record<string, number>;
+  alternative?: {section:number;step:number;steel:number;boardType:string;layers:number;label:string};
   stats: Record<string, number | string>;
 }
-const boardName = (stock: number) => 'КНАУФ-лист ГСП-А ' + stock + ' × 1200 × 12,5 мм';
+const boardName = (stock: number, type?: string) => (type==='sapphire'?'КНАУФ-лист Сапфир ':'КНАУФ-лист ГСП-А ') + stock + ' × 1200 × 12,5 мм';
 const screwName = (size: number) => 'Шуруп КНАУФ TN 3,5 × ' + size + ' мм';
 const anchorName = 'Анкер-клин КНАУФ 6 × 40 мм';
 const ceil = (value: number) => Math.ceil(Number(value.toFixed(8)));
 const squareMetres = (w: number, h: number) => w * h / 1e6;
 const round = (n: number) => Number(n.toFixed(6));
 const tapeName = (section: number) => 'Уплотнительная лента КНАУФ-Дихтунгсбанд ' + ({50:50,75:70,100:95}[section] ?? section) + ' мм';
-const material = (input: Input, type: 'ПС' | 'ПН' | 'UA') => 'КНАУФ-профиль ' + type + ' ' + input.section + ' × ' + (type === 'ПН' || type === 'UA' ? 40 : 50) + ' × ' + (type === 'UA' ? '2' : '0,6') + ' мм';
+const material = (input: Input, type: 'ПС' | 'ПН' | 'UA') => 'КНАУФ-профиль ' + type + ' ' + input.section + ' × ' + (type === 'ПН' || type === 'UA' ? 40 : 50) + ' × ' + (type === 'UA' ? '2' : type==='ПС'&&input.steel===0.7?'0,7':'0,6') + ' мм';
 const pp = 'КНАУФ-профиль ПП 60 × 27 × 0,6 мм';
 const twoLevel = 'Двухуровневый соединитель КНАУФ ПП 60 × 27';
 const coupler = 'Продольный соединитель КНАУФ ПП 60 × 27';
@@ -48,11 +49,19 @@ function board(out: Result, box: Rect, face: number, layer: number, across = fal
   const notches = holes.map(hole => intersect(box, hole)).filter((part): part is Rect => !!part);
   if (notches.reduce((sum, part) => sum + part.w * part.h, 0) >= box.w * box.h) return;
   out.sheets.push({...box, id:out.input.name+' · Л'+(out.sheets.length + 1), owner:out.input.id, face, layer,
-    stock:out.input.board, across, notches});
+    stock:out.input.board, material:out.input.boardType==='sapphire'?'sapphire':undefined, across, notches});
 }
 function screwLine(length: number, max: number, inset: number) {
   const span = length - 2 * inset;
   return span > 0 ? ceil(span / max) + 1 : 1;
+}
+
+function screwCoordinates(start:number,end:number,step:number) {
+  const length=end-start;
+  if(length<30)return [];
+  const span=length-30, intervals=ceil(span/step);
+  if(!intervals)return [start+15];
+  return Array.from({length:intervals+1},(_,i)=>start+15+Math.round(span*i/intervals));
 }
 
 function fixing(out: Result, label: string, mount: Mount, points: number, overhead = false) {
@@ -69,6 +78,39 @@ function fixing(out: Result, label: string, mount: Mount, points: number, overhe
   }
 }
 
+function hangerKit(out:Result,points:number,note?:string){
+  const input=out.input,drop=decimal(input.drop);
+  if(!valid(drop,5,10000)){
+    issue(out,'Укажите опускание от перекрытия до готовой поверхности для подбора подвеса.');
+    return;
+  }
+  const kit=suspension(input,drop);
+  out.stats['До верхнего уровня основного ПП (мм)']=kit.clearance;
+  out.stats['Рабочий диапазон выбранного подвеса (мм)']=kit.kind==='unknown'?'Не подтверждён':kit.min+'–'+kit.max;
+  if(kit.kind==='unknown'){
+    const options=input.hanger==='direct'? 'Прямой универсальный подвес работает при 5–100 мм до верхнего уровня ПП.'
+      :kit.clearance>1000?'Свыше 1000 мм нужен подтверждённый узел с нониус-удлинителем, соединителем и фиксаторами.'
+      :'Для нониуса подтверждена деталь 400 мм на 350–450 мм. Укажите паспортный диапазон подходящей детали из ряда 200–1000 мм.';
+    issue(out,options+' Точек подвеса '+round(points)+'.');
+    if(input.slab==='concrete')row(out,anchorName,points,'шт.','anchorPack');
+    return;
+  }
+  if(kit.kind==='direct'){
+    row(out,'Подвес прямой универсальный КНАУФ, 305 × 30 × 0,9 мм',points,'шт.','fittingPack');
+    out.stats['Комплект на точку']='Прямой подвес 1 · LN 2 · крепёж к основанию';
+  } else {
+    row(out,bottomNonius,points,'шт.','fittingPack');
+    row(out,pin,2*points,'шт.','fittingPack');
+    row(out,'Верхняя часть нониус-подвеса КНАУФ '+kit.length+' мм',points,'шт.','fittingPack');
+    out.stats['Комплект на точку']='Нониус верх '+kit.length+' мм 1 · низ 1 · шплинт 2 · LN 2 · анкер 1 для бетона';
+  }
+  row(out,ln,2*points,'шт.','screwPack');
+  if(kit.kind==='direct'&&input.slab==='wood'){
+    row(out,'Шуруп КНАУФ TN(W) 3,9 × 35 мм в основание',2*points,'шт.','screwPack');
+  } else fixing(out,'Подвесы к перекрытию',{support:input.slab,fixing:'anchor'},points,true);
+  if(note)issue(out,note);
+}
+
 function quick(out: Result) {
   const input = out.input;
   const area = decimal(input.area);
@@ -78,24 +120,28 @@ function quick(out: Result) {
   }
   out.area = out.net = area;
   out.skin = area * input.layers * (input.kind === 'partition' ? 2 : 1);
-  row(out, boardName(input.board), out.skin / squareMetres(1200,input.board));
+  row(out, boardName(input.board,input.boardType), out.skin / squareMetres(1200,input.board));
   if (input.kind === 'ceiling') {
     row(out, pp + ' · ' + input.ceilingStock + ' мм', area * 3.2 / (input.ceilingStock / 1000));
     row(out, twoLevel, area * 2.3, 'шт.', 'fittingPack');
     row(out, coupler, area * 0.6, 'шт.', 'fittingPack');
-    row(out, bottomNonius, area * 1.3, 'шт.', 'fittingPack');
-    row(out, pin, area * 2.6, 'шт.', 'fittingPack');
+    const extra=decimal(input.extra);
+    hangerKit(out, area*1.3, input.extra && extra>0 ? 'Норма 1,3 шт./м² применена только как ориентир. Введите размеры для проверки шага по нагрузке.' : undefined);
+    const perimeter=decimal(input.perimeter??'');
+    if(valid(perimeter,0.1,1000))row(out,'Лента разделительная КНАУФ 50 мм',perimeter,'м','tapeRoll');
+    else issue(out,'Для разделительной ленты укажите периметр потолка, м.');
     row(out, screwName(25), area * (input.layers === 2 ? 9 : 17), 'шт.', 'screwPack');
     row(out, screwName(35), area * (input.layers === 2 ? 17 : 0), 'шт.', 'screwPack');
     out.stats['Ориентир по точкам подвеса'] = round(area * 1.3);
-    out.notes.push('Нормы таблицы 16 для поверхности 10 × 10 м. Нужны длина, ширина, опускание, нагрузка и основание для раскроя, выбора анкера, верхней части нониуса и расчёта ленты.');
+    out.notes.push('Эталон таблицы 16 — потолок 10 × 10 м: ПП 3,2 м/м² и 1,3 точки подвеса на м² до раскроя и запаса. Точный шаг и расход определяются по замерам и нагрузке.');
   } else {
     const norm = norms[out.code as keyof typeof norms];
-    const standard = input.step === 600 && input.left === 'wall' && input.right === 'wall' && !!wallHeightLimit(input.kind,input.layers,input.section,input.step);
+    const standard = input.step === 600 && input.left === 'wall' && input.right === 'wall' && !!wallRule(input) && input.boardType!=='sapphire' && input.steel!==0.7;
     if (standard) {
       row(out, material(input,'ПН') + ' · ' + input.guide + ' мм', area * norm.rail / (input.guide / 1000));
       row(out, material(input,'ПС') + ' · ' + input.stud + ' мм', area * norm.stud / (input.stud / 1000));
       row(out, tapeName(input.section), area * norm.tape,'м','tapeRoll');
+      row(out,'Дюбель-гвоздь 6 × 40 мм по норме примыканий',area*1.6,'шт.','anchorPack');
       row(out, screwName(25), area * norm.tn25, 'шт.', 'screwPack');
       row(out, screwName(35), area * norm.tn35, 'шт.', 'screwPack');
     } else {
@@ -154,22 +200,63 @@ function seamPositions(total: number, interval: number, offset: number, holes: R
   return seams.reverse();
 }
 
+function studCuts(length:number,stock:number,overlap:number,base:number,previous:number[],
+  usage:Map<number,number>,maxAtLevel:number) {
+  if(stock<=overlap||maxAtLevel<1)return undefined;
+  const clear=100;
+  const paths=new Map<number,{count:number;from:number}>([[0,{count:0,from:0}]]);
+  const candidates=[0,...Array.from({length:Math.floor((length-overlap-clear)/25)},(_,i)=>(i+1)*25)
+    .filter(at=>at>=clear&&previous.every(old=>Math.abs(old-base-at)>=clear)&&(usage.get(base+at)??0)<maxAtLevel),length];
+  for(let i=1;i<candidates.length;i++){
+    const to=candidates[i];
+    for(let j=i-1;j>=0;j--){
+      const from=candidates[j], effective=to-from;
+      if(effective>stock)break;
+      const part=effective+(to===length?0:overlap);
+      const path=paths.get(from);
+      if(!path||part>stock||effective<clear||(from>0&&effective<overlap))continue;
+      if(path.count+1<(paths.get(to)?.count??Infinity))paths.set(to,{count:path.count+1,from});
+    }
+  }
+  if(!paths.has(length))return undefined;
+  const joins:number[]=[],cuts:number[]=[];
+  for(let to=length;to>0;){
+    const from=paths.get(to)!.from;
+    cuts.unshift(to-from+(to===length?0:overlap));
+    if(from)joins.unshift(base+from);
+    to=from;
+  }
+  return {cuts,joins};
+}
+
 function wall(out: Result) {
   const {input, width:w, height:h} = out;
   const openings = readOpenings(out);
   const sides = input.kind === 'partition' ? 2 : 1;
   out.net = out.area - out.holes.reduce((sum,b) => sum + squareMetres(b.w,b.h),0);
   out.skin = out.net * input.layers * sides;
-  const limit = wallHeightLimit(input.kind,input.layers,input.section,input.step);
-  if (!limit || h > limit) {
-    issue(out, limit ? 'Высота превышает предел поддерживаемой схемы с выбранным ПС (' + limit + ' мм).' : 'Для С 625 выберите ПС/ПН 75 или 100 мм по альбому облицовок.');
-    return;
-  }
+  const rule=wallRule(input), frameOK=!!rule&&h<=rule.limit;
+  if(rule)out.stats['Допустимая высота по таблице (мм)']=rule.limit;
+  if(!frameOK){
+    issue(out,rule?'Высота '+h+' мм выше предела выбранной комплектации '+rule.limit+' мм.'
+      :'Для выбранных ПС, шага и типа листа строка в таблице высот отсутствует.');
+    const alternative=wallAlternative(input,h);
+    if(alternative){
+      const layers=['С 112','С 626'].includes(alternative.code)?2:1;
+      out.alternative={...alternative,layers,label:alternative.code+' · ПС '+alternative.section
+        +' × '+alternative.steel+' мм · шаг '+alternative.step+' мм · '+(alternative.boardType==='sapphire'?'Сапфир':'ГСП-А')};
+    } else {
+      issue(out,input.kind==='lining'
+        ? 'С 625 и С 626 на такую высоту не подтверждены. Для высоты до 10 м в табл. 13 есть С 623 с ПП 60 × 27 и прямыми подвесами с шагом до 1500 мм. Для этой схемы нужна отдельная ведомость.'
+        : 'В табл. 13 КНАУФ нет подходящей комплектации С 111 / С 112 для этой высоты.');
+    }
+  } else if(rule)out.notes.push('Предел высоты проверен по '+rule.source+'. Табличный предел относится к указанной комплектации в несейсмических условиях. Для стыкованных стоек соблюдайте узел, основание и примыкания.');
   const ps = material(input,'ПС'), pn = material(input,'ПН');
   const jambs = new Set(out.holes.flatMap(b => [b.x,b.x+b.w]));
   const baseAxes = divide(w,input.step);
   const studAxes = new Set([...baseAxes,...jambs]);
   const backing = new Map<number, [number,number][]>();
+  const seamChecks:{side:number;layer:number;left:number;right:number;y:number}[]=[];
   for (let side=1; side<=sides; side++) {
     for (let layer=1; layer<=input.layers; layer++) {
       const phase = ((side - 1) + (layer - 1)) % 2;
@@ -183,8 +270,18 @@ function wall(out: Result) {
           continue;
         }
         studAxes.add(x);
-        const shift = h > input.board && (col + phase) % 2 ? h - Math.ceil(h/input.board - 1)*input.board : 0;
-        const ys = seamPositions(h,input.board,shift,out.holes,true);
+        const offset=(col+side-1)%2*400+(layer-1)*800;
+        const sheetHeight=h-15;
+        const shift=offset?input.board-offset:0;
+        const cuts=sheetHeight<=input.board?[0,sheetHeight]:seamPositions(sheetHeight,input.board,shift,
+          out.holes.map(hole=>({...hole,y:hole.y-10})),true);
+        const ys=cuts.map(y=>y+10);
+        for(const y of ys.slice(1,-1)){
+          const collision=seamChecks.some(seam=>seam.side===side&&Math.abs(seam.y-y)<400
+            && (seam.layer===layer ? seam.right===x||seam.left===x+width : seam.left<x+width&&seam.right>x));
+          if(collision)issue(out,'Проём или короткий край требуют ручной разбежки горизонтальных швов не менее 400 мм.');
+          seamChecks.push({side,layer,left:x,right:x+width,y});
+        }
         // Над проёмом цельная Г-образная деталь сохраняет угол, когда
         // вертикальный шов проходит внутри проёма, а не по его стойке.
         for (let i=0; i<ys.length-1; i++) {
@@ -193,9 +290,7 @@ function wall(out: Result) {
             issue(out, 'У проёма нужен индивидуальный раскрой листа по высоте.');
             continue;
           }
-          const bottom = i === 0 ? 10 : 0;
-          const top = i === ys.length-2 ? 5 : 0;
-          if (height > bottom + top) board(out,{x,y:y+bottom,w:width,h:height-bottom-top},side,layer);
+          board(out,{x,y,w:width,h:height},side,layer);
           if (i > 0) {
             const intervals = horizontal.get(y) ?? [];
             intervals.push([x,x+width]);
@@ -203,7 +298,7 @@ function wall(out: Result) {
           }
         }
       }
-      for (const [y, runs] of horizontal) backing.set(y,[...(backing.get(y) ?? []),...runs]);
+      if(input.layers===1)for (const [y, runs] of horizontal) backing.set(y,[...(backing.get(y) ?? []),...runs]);
       const screwStep = layer < input.layers ? fastenerSteps.wallFirst : fastenerSteps.wallFinal;
       // Оси уточняются по всем сторонам и слоям после построения плит.
       out.stats['Сторона '+side+' · слой '+layer+' · деталей'] = out.sheets.length-firstPiece;
@@ -213,7 +308,14 @@ function wall(out: Result) {
   const axes = [...studAxes].sort((a,b)=>a-b);
   out.stats['Оси стоек базовой сетки'] = baseAxes.length;
   out.stats['Оси с учётом швов и проёмов'] = axes.length;
-  out.stats['Длина цельной стойки (мм)'] = h-10;
+  out.stats['Монтажная длина стойки (мм)'] = h-10;
+  for(const label of ['Вставки ПН, шт.','Вставки ПН, м','Крепёж вставок, шт.'])out.stats[label]=0;
+  if(!frameOK)return;
+  if(input.kind==='partition'&&rule){
+    const insulation=rule.insulation;
+    row(out,'Минеральная вата 15–17 кг/м³ · '+(insulation===100?'2 слоя по 50':insulation)+' мм',
+      out.net*(insulation===100?2:1),'м²');
+  }
   const doorHoles = openings.filter(({opening})=>opening.type==='door').map(({box})=>box);
   const floors: [number,number][] = [];
   let start = 0;
@@ -273,17 +375,51 @@ function wall(out: Result) {
   const uaAxes = new Set(openings.filter(({opening,box})=>opening.type==='door'&&input.kind==='partition'
     && doorUA(box.w,decimal(opening.weight),input.section)).flatMap(({box})=>[box.x,box.x+box.w]));
   const supports: Segment[]=[];
+  const elevations=new Map<number,number>();
+  let adjacent:number[]=[];
   for (const x of axes) {
+    let thisAxis:number[]=[];
     const voids = out.holes.filter(b=>x>b.x&&x<b.x+b.w).sort((a,b)=>a.y-b.y);
     let lower=0;
     for (const hole of [...voids,{y:h,h:0}]) {
       if (hole.y > lower) {
         const type=uaAxes.has(x)?'ua':'stud';
-        if (type==='stud') profile(out,ps,input.stud,Math.max(1,hole.y-lower-10),'стойка по оси '+x+' мм');
+        if (type==='stud'){
+          const length=Math.max(1,hole.y-lower-10);
+          const usedStock=length<=input.stud?input.stud:[2500,3000,3500,4000].find(stock=>stock>=length);
+          const description='ПС по оси '+x+' мм';
+          if(usedStock){
+            profile(out,ps,usedStock,length,description+' · цельная');
+            if(usedStock!==input.stud)out.stats['Для цельной стойки выбрана заготовка ПС (мм)']=usedStock;
+          }
+          else {
+            const overlap=input.section*10;
+            const lap=studCuts(length,input.stud,overlap,lower,adjacent,elevations,
+              Math.floor(axes.length/5));
+            if(!lap)issue(out,'Ось '+x+' мм: нет раскладки нахлёстов с разбежкой для ПС '+input.stud+' мм. Выберите более длинную заготовку.');
+            else {
+              lap.cuts.forEach((part,i)=>profile(out,ps,input.stud,part,description+' · отрезок '+(i+1)+'/'+lap.cuts.length
+                +' · нахлёст '+overlap+' мм · стыки на '+lap.joins.join(', ')+' мм'));
+              for(const y of lap.joins){
+                elevations.set(y,(elevations.get(y)??0)+1);
+                out.points.push({x,y,type:'splice'});
+              }
+              thisAxis=[...thisAxis,...lap.joins];
+              row(out,ln,2*lap.joins.length,'шт.','screwPack');
+            }
+          }
+        }
         supports.push({x1:x,y1:lower,x2:x,y2:hole.y,type});
       }
       lower=hole.y+hole.h;
     }
+    adjacent=thisAxis;
+  }
+  if(out.points.length){
+    out.stats['Стыки ПС методом насадки']=out.points.length;
+    out.stats['Длина нахлёста ПС (мм)']=input.section*10;
+    out.stats['Шурупы LN по отметкам узла ПС']=out.points.length*2;
+    out.notes.push('На схеме отмечены нижние границы зон нахлёста. В ведомости по две точки LN на стык по чертежу; окончательную комплектацию крепежа сверяют с рабочим узлом.');
   }
   out.lines.push(...supports.filter(s=>s.type==='stud'));
   for (const [y, runs] of backing) {
@@ -291,36 +427,68 @@ function wall(out: Result) {
       const a=axes[j-1],b=axes[j];
       if (!runs.some(([start,end])=>a>=start&&b<=end) || out.holes.some(hole=>intersect({x:a,y,w:b-a,h:1},hole))) continue;
       profile(out,pn,input.guide,b-a,'опора горизонтального стыка');
+      out.stats['Вставки ПН, шт.']=Number(out.stats['Вставки ПН, шт.']??0)+1;
+      out.stats['Вставки ПН, м']=round(Number(out.stats['Вставки ПН, м']??0)+(b-a)/1000);
       out.lines.push({x1:a,y1:y,x2:b,y2:y,type:'rail'});
     }
   }
+  const screwsByPosition=new Map<string,{piece:SheetPiece;ua:boolean}>();
   for (const piece of out.sheets) {
     const step=piece.layer<input.layers?fastenerSteps.wallFirst:fastenerSteps.wallFinal;
-    let total=0, ua=0;
+    const place=(x:number,y:number,ua:boolean)=>{
+      const key=[piece.face,piece.layer,x,y].join('/');
+      if(!screwsByPosition.has(key))screwsByPosition.set(key,{piece,ua});
+    };
     for (const line of supports) {
       const x=line.x1;
       if (x<piece.x||x>piece.x+piece.w) continue;
       const start=Math.max(line.y1,piece.y), end=Math.min(line.y2,piece.y+piece.h);
       const extent=end-start;
       if (extent<=0) continue;
-      if (line.type==='ua') ua+=screwLine(extent,step,15); else total+=screwLine(extent,step,15);
+      const screwX=x===piece.x?x+15:x===piece.x+piece.w?x-15:x;
+      // Отрезаем пустоты окон/дверей. На стыке двух листов остаются
+      // два раздельных ряда на полке стойки.
+      const notches=piece.notches.filter(hole=>screwX>hole.x&&screwX<hole.x+hole.w).sort((a,b)=>a.y-b.y);
+      let cursor=start;
+      for(const hole of notches){
+        const endOfSolid=Math.min(end,hole.y);
+        for(const y of screwCoordinates(cursor,endOfSolid,step))place(screwX,y,line.type==='ua');
+        cursor=Math.max(cursor,hole.y+hole.h);
+      }
+      for(const y of screwCoordinates(cursor,end,step))place(screwX,y,line.type==='ua');
     }
     for (const line of out.lines) {
       if (line.type!=='rail'||line.y1===0||line.y1===h||line.y1<piece.y||line.y1>piece.y+piece.h) continue;
-      const extent=Math.min(line.x2,piece.x+piece.w)-Math.max(line.x1,piece.x);
-      if(extent>0) total+=screwLine(extent,step,15);
+      const start=Math.max(line.x1,piece.x),end=Math.min(line.x2,piece.x+piece.w);
+      const y=line.y1===piece.y?line.y1+15:line.y1===piece.y+piece.h?line.y1-15:line.y1;
+      for(const x of screwCoordinates(start,end,step)){
+        if(!piece.notches.some(hole=>x>hole.x&&x<hole.x+hole.w&&y>hole.y&&y<hole.y+hole.h))place(x,y,false);
+      }
     }
-    row(out,screwName(piece.layer===1?25:35),total,'шт.','screwPack');
-    row(out,'Шуруп КНАУФ TB 3,5 × '+(piece.layer===1?25:35)+' мм',ua,'шт.','screwPack');
   }
-  out.notes.push('Обшивка вертикальная. Размеры обшивки учитывают монтажные зазоры 10 мм от пола и 5 мм от потолка. Площади выше показаны по геометрии. Стыки стоек в этой версии требуют отдельного узла.');
-  if (backing.size) issue(out,'Для опор поперечных стыков уточните соединение металла по рабочему узлу.');
+  const screwCounts=new Map<number,{total:number;ua:number}>();
+  for(const screw of screwsByPosition.values()){
+    const counts=screwCounts.get(screw.piece.layer)??{total:0,ua:0};
+    if(screw.ua)counts.ua++;else counts.total++;
+    screwCounts.set(screw.piece.layer,counts);
+  }
+  for(const [layer,{total,ua}] of screwCounts){
+    const fastener=input.boardType==='sapphire'?'Шуруп КНАУФ XTN 3,9 × '+(layer===1?23:38)+' мм':screwName(layer===1?25:35);
+    row(out,fastener,total,'шт.','screwPack');
+    const key='Саморезы обшивки, слой '+layer+' (шт.)';
+    out.stats[key]=Number(out.stats[key]??0)+total+ua;
+    row(out,'Шуруп КНАУФ TB 3,5 × '+(layer===1?25:35)+' мм',ua,'шт.','screwPack');
+  }
+  out.notes.push('Обшивка вертикальная. Размеры обшивки учитывают монтажные зазоры 10 мм от пола и 5 мм от потолка. Площади выше показаны по геометрии.');
+  if (backing.size) out.notes.push('Вставки ПН рассчитаны для однослойной обшивки. Соединение металла по принятому узлу выполняют просекателем; шурупы для вставок в эту закупку не включены.');
   if (openings.length) issue(out,'Перед монтажом проверьте отгибы и крепление перемычек и смещение швов в углах проёмов по рабочему узлу.');
 }
 
 function cutRun(out: Result, length: number, fixed: number, main: boolean, odd: boolean, avoid: number[], previous: number[]) {
   const stock=out.input.ceilingStock;
   const minPiece=200, clear=80;
+  const target=odd?stock-250:stock;
+  if(length<=stock){profile(out,pp,stock,length,main?'основной ПП':'несущий ПП');return [];}
   const candidates=[0,...Array.from({length:Math.floor(length/25)},(_,i)=>(i+1)*25),length]
     .filter((point)=>point===0||point===length||(avoid.every(item=>Math.abs(item-point)>=clear)
       &&previous.every(item=>Math.abs(item-point)>=150)));
@@ -334,14 +502,14 @@ function cutRun(out: Result, length: number, fixed: number, main: boolean, odd: 
       if(!prev||distance<minPiece)continue;
       // Сначала минимизируем количество стыков, затем уводим их от
       // длинных свесов и чередуем позиции на соседних профилях.
-      const cost=prev.cost+1e8+Math.pow(distance-(odd?stock*0.7:stock*0.65),2);
+      const cost=prev.cost+1e8+Math.min(Math.pow(distance-target,2),Math.pow(distance-(stock-target||stock/2),2));
       if(cost<(paths.get(to)?.cost??Infinity))paths.set(to,{cost,from});
     }
   }
   let cuts=[length];
   if(!paths.has(length)){
     issue(out,'Для одного или нескольких ПП не найдена безопасная позиция стыка по выбранной сетке. Подберите другую длину или покажите план монтажнику.');
-    cuts=divide(length,stock);
+    return [];
   } else {
     while(cuts.at(-1)!>0)cuts.push(paths.get(cuts.at(-1)!)!.from);
     cuts.reverse();
@@ -356,19 +524,16 @@ function ceiling(out: Result) {
   const {input,width:w,height:h}=out;
   const extra=decimal(input.extra),drop=decimal(input.drop);
   out.skin=out.area*input.layers;
-  if (!valid(extra,0,50) || !valid(drop,100,10000)) {
-    issue(out,'Укажите нагрузку от 0 кг/м² и опускание от 100 до 10 000 мм.');
+  if (!valid(extra,0,50) || !valid(drop,5,10000)) {
+    issue(out,'Укажите нагрузку от 0 кг/м² и опускание от 5 до 10 000 мм.');
     return;
   }
-  const grid=ceilingGrid(input.layers,extra);
-  if (!grid) {
+  const grids=ceilingGrids(input.layers,extra);
+  if (!grids.length) {
     issue(out,'Полная нагрузка выше 50 кг/м². Требуется проектный расчёт каркаса и узла подвеса.');
     return;
   }
-  const topLength=decimal(input.topLength),topMin=decimal(input.topMin),topMax=decimal(input.topMax);
-  const top=noniusTop(drop,input.layers,topLength,topMin,topMax);
-  const main=centered(h,grid.mainStep,grid.mainEdge);
-  const hang=centered(w,grid.hangerStep,grid.hangerEdge);
+  const grid=grids[0];
   const carrier=new Set([Math.min(grid.carrierEdge,Math.round(w/2)),Math.max(w-grid.carrierEdge,Math.round(w/2))]);
   const sheetSeams:Array<{ys:number[];seed:number}>=[];
   for(let layer=1;layer<=input.layers;layer++) {
@@ -387,6 +552,43 @@ function ceiling(out: Result) {
     for(const coordinate of divide(b-a,grid.carrierStep).slice(1,-1)) carrier.add(a+coordinate);
   }
   const carry=[...carrier].sort((a,b)=>a-b);
+  const layouts=grids.map(grid=> {
+    const plan:Result={...out,issues:[],profiles:[],lines:[],points:[],stats:{}};
+    const main=centered(h,grid.mainStep,grid.mainEdge);
+    const hang=centered(w,grid.hangerStep,grid.hangerEdge);
+    const splices=ceilingFrame(plan,main,hang,carry,w,h);
+    return {plan,grid,main,hang,splices,count:packProfiles(plan.profiles).length};
+  });
+  layouts.sort((a,b)=>a.plan.issues.length-b.plan.issues.length||a.count-b.count
+    ||a.main.length*a.hang.length-b.main.length*b.hang.length||a.splices-b.splices);
+  const choice=layouts[0], {main,hang,splices}=choice, selected=choice.grid;
+  out.lines.push(...choice.plan.lines);out.points.push(...choice.plan.points);
+  out.profiles.push(...choice.plan.profiles);
+  choice.plan.issues.forEach(message=>issue(out,message));
+  const useful=(main.length*w+carry.length*h)/1000, purchased=choice.count*input.ceilingStock/1000;
+  out.notes.push('Сравнены '+layouts.length+' сочетаний из таблицы П 112 для нагрузки. Выбран вариант с меньшей потребностью в заготовках, при равенстве — с меньшим количеством подвесов.');
+  const hangers=main.length*hang.length;
+  out.stats={'Расчётная масса (кг/м²)':round(selected.mass),'Основные ПП (линий)':main.length,'Основные ПП (м)':round(main.length*w/1000),
+    'Несущие ПП (линий)':carry.length,'Несущие ПП (м)':round(carry.length*h/1000),
+    'Точки подвеса':hangers,'Полезный метраж ПП (м)':round(useful),'Закупленный метраж ПП до запаса, отдельный потолок (м)':round(purchased),
+    'Остатки ПП (м)':round(purchased-useful),'Использование ПП (%)':round(100*useful/purchased),
+    'ПП к покупке с запасом, отдельный потолок (шт.)':ceil(choice.count*1.1),
+    'ПП до запаса (м/м²)':round(useful/out.area),'Подвесы до запаса (шт./м²)':round(hangers/out.area),
+    'Шаг основных / несущих / подвесов, до (мм)':selected.mainStep+' / '+selected.carrierStep+' / '+selected.hangerStep,
+    'Двухуровневые соединения':main.length*carry.length,'Продольные стыки':splices};
+  row(out,twoLevel,main.length*carry.length,'шт.','fittingPack');
+  row(out,coupler,splices,'шт.','fittingPack');
+  hangerKit(out,hangers);
+  row(out,'Лента разделительная КНАУФ 50 мм',2*(w+h)/1000,'м','tapeRoll');
+  for (const piece of out.sheets) {
+    const lines=carry.filter(x=>x>=piece.x&&x<=piece.x+piece.w).length;
+    const step=piece.layer<input.layers?fastenerSteps.ceilingFirst:fastenerSteps.ceilingFinal;
+    row(out,screwName(piece.layer===1?25:35),lines*screwLine(piece.h,step,15),'шт.','screwPack');
+  }
+  out.notes.push('Монтаж без периметрального ПН, с разделительной лентой. ГСП-А укладывается поперёк несущих ПП. На плане показаны оси профилей. Точные зазоры сверяют при разметке.');
+}
+
+function ceilingFrame(out:Result,main:number[],hang:number[],carry:number[],w:number,h:number){
   let splices=0, previous: number[]=[];
   main.forEach((y,i)=>{
     out.lines.push({x1:0,y1:y,x2:w,y2:y,type:'main'});
@@ -401,34 +603,14 @@ function ceiling(out: Result) {
     previous=cutRun(out,h,x,false,i%2===1,main,previous);
     splices+=previous.length;
   });
-  const hangers=main.length*hang.length;
-  out.stats={'Расчётная масса (кг/м²)':round(grid.mass),'Основные ПП (линий)':main.length,'Основные ПП (м)':round(main.length*w/1000),
-    'Несущие ПП (линий)':carry.length,'Несущие ПП (м)':round(carry.length*h/1000),
-    'Точки подвеса':hangers,'До верха основного ПП (мм)':top.clearance,
-    'Шаг основных / несущих / подвесов, до (мм)':grid.mainStep+' / '+grid.carrierStep+' / '+grid.hangerStep,
-    'Двухуровневые соединения':main.length*carry.length,'Продольные стыки':splices};
-  row(out,twoLevel,main.length*carry.length,'шт.','fittingPack');
-  row(out,coupler,splices,'шт.','fittingPack');
-  row(out,bottomNonius,hangers,'шт.','fittingPack');
-  row(out,pin,2*hangers,'шт.','fittingPack');
-  row(out,ln,2*hangers,'шт.','screwPack');
-  if (top.length) row(out,'Верхняя часть нониус-подвеса КНАУФ '+top.length+' мм',hangers,'шт.','fittingPack');
-  else issue(out,'Верхняя часть нониуса: требуется диапазон конкретной детали на высоту до верхнего ПП '+top.clearance+' мм. Для удлинения требуется подбор удлинителя, соединителя и фиксаторов по рабочему узлу.');
-  fixing(out,'Подвесы к перекрытию',{support:input.slab,fixing:'anchor'},hangers,true);
-  row(out,'Лента разделительная КНАУФ 50 мм',2*(w+h)/1000,'м','tapeRoll');
-  for (const piece of out.sheets) {
-    const lines=carry.filter(x=>x>=piece.x&&x<=piece.x+piece.w).length;
-    const step=piece.layer<input.layers?fastenerSteps.ceilingFirst:fastenerSteps.ceilingFinal;
-    row(out,screwName(piece.layer===1?25:35),lines*screwLine(piece.h,step,15),'шт.','screwPack');
-  }
-  out.notes.push('Выбран узел примыкания с разделительной лентой без периметрального ПН. ГСП-А монтируется поперёк несущих ПП. Концы и стыки профилей показаны по осям. Подгоночные зазоры уточняются при разметке.');
+  return splices;
 }
 
 export function calculate(input: Input): Result {
   const out: Result = {input,code:system(input),width:0,height:0,area:0,net:0,skin:0,returns:0,
     issues:[],notes:[],holes:[],sheets:[],profiles:[],lines:[],points:[],supplies:[],stats:{}};
-  if (![1,2].includes(input.layers)||![2000,2500].includes(input.board)||![400,600].includes(input.step)
-    ||![50,75,100].includes(input.section)||![input.guide,input.stud,input.ceilingStock].every(n=>[2000,2500,3000].includes(n))) {
+  if (![1,2].includes(input.layers)||![2000,2500,2700,3000].includes(input.board)||![300,400,600].includes(input.step)
+    ||![50,75,100].includes(input.section)||![input.guide,input.ceilingStock].every(n=>[2000,2500,3000,4000].includes(n))||![2000,2500,3000,3500,4000].includes(input.stud)) {
     issue(out,'Проверьте формат листа, слои, сечение, шаг и закупочную длину профиля.');
     return out;
   }
@@ -461,7 +643,7 @@ export function purchase(results:Result[], settings:Settings) {
   const sheets=packSheets(results.flatMap(result=>result.sheets));
   const profiles=packProfiles(results.flatMap(result=>result.profiles));
   const exact=combine([...results.filter(result=>result.input.mode==='measure').flatMap(result=>result.supplies),
-    ...sheets.map(sheet=>({label:boardName(sheet.stock),qty:1,unit:'шт.' as const})),
+    ...sheets.map(sheet=>({label:boardName(sheet.stock,sheet.material),qty:1,unit:'шт.' as const})),
     ...profiles.map(piece=>({label:piece.material+' · '+piece.stock+' мм',qty:1,unit:'шт.' as const}))]);
   const estimate=combine(results.filter(result=>result.input.mode==='area').flatMap(result=>result.supplies));
   function totals(items:Supply[]) {

@@ -1,5 +1,6 @@
 export type Kind = 'lining' | 'partition' | 'ceiling';
 export type Support = 'concrete' | 'solidBrick' | 'hollow' | 'wood' | 'unknown';
+export type Hanger = 'auto' | 'nonius' | 'direct';
 export type Fixing = 'anchor' | 'gun';
 export interface Mount { support: Support; fixing: Fixing }
 export interface OpeningInput { type: 'door' | 'window'; x: string; bottom: string; width: string; height: string; weight: string; returns: boolean }
@@ -7,6 +8,7 @@ export interface Input {
   id: string; name: string; kind: Kind; mode: 'measure' | 'area'; widthMode: 'length' | 'area';
   length: string; height: string; width: string; area: string; layers: number;
   board: number; guide: number; stud: number; ceilingStock: number; section: number; step: number;
+  steel?: 0.6 | 0.7; boardType?: 'standard' | 'sapphire'; hanger?: Hanger; perimeter?: string;
   left: string; right: string; openings: OpeningInput[];
   mounts: Record<'floor' | 'top' | 'left' | 'right', Mount>;
   slab: Support; drop: string; extra: string; topLength: string; topMin: string; topMax: string;
@@ -21,6 +23,7 @@ export function makeInput(kind: Kind, id = globalThis.crypto.randomUUID() as str
     layers: 1, board: 2500, guide: 3000, stud: 3000, ceilingStock: 3000,
     section: 75, step: 600, left: 'wall', right: 'wall', openings: [],
     mounts: { floor: {...mount}, top: {...mount}, left: {...mount}, right: {...mount} },
+    steel:0.6, boardType:'standard', hanger:'auto', perimeter:'',
     slab: 'concrete', drop: '470', extra: '0', topLength: '', topMin: '', topMax: '' };
 }
 export const system = (input: Input) => input.kind === 'ceiling'

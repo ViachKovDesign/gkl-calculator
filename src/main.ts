@@ -22,7 +22,9 @@ const supportOptions=[['concrete','Монолитный бетон'],['solidBric
   ['hollow','Пустотное основание / газобетон'],['wood','Дерево'],['unknown','Уточню позже']];
 const fixOptions=[['anchor','Анкер / дюбель'],['gun','Гвоздь для пистолета']];
 const options=(values: readonly (string | number)[])=>values.map(value=>[value,value]);
-const lengths=options([2000,2500,3000]);
+const lengths=options([2000,2500,3000,4000]);
+const studLengths=options([2000,2500,3000,3500,4000]);
+const hangerChoices=[['auto','Автоподбор'],['nonius','Нониус'],['direct','Прямой подвес']];
 const current=()=>state.items.find(input=>input.id===state.active);
 function persist() {
   try { localStorage.setItem(storageKey,JSON.stringify(state)); }
@@ -70,19 +72,26 @@ function renderEditor(){
   const modeArea=input.mode==='area';
   const modes='<div class="switch">'+button('mode','Расчёт по замерам','measure',!modeArea)+button('mode','Быстрая оценка по площади','area',modeArea)+'</div>';
   const width=input.widthMode==='area';
-  const dimensions=modeArea?field('area',areaLabel,input.area):flat
-    ?fields(field('length','Длина помещения, м',input.length),field('width','Ширина помещения, м',input.width),field('drop','Опускание потолка, мм',input.drop),field('extra','Доп. распределённая нагрузка, кг/м²',input.extra),select('slab','Перекрытие',input.slab,supportOptions))
+  const hanger=select('hanger','Подвес',input.hanger??'auto',hangerChoices);
+  const dimensions=modeArea?flat
+    ?fields(field('area',areaLabel,input.area),field('drop','Опускание до готового потолка, мм',input.drop),
+      field('perimeter','Периметр потолка, м',input.perimeter??''),select('slab','Перекрытие',input.slab,supportOptions),hanger,
+      field('extra','Доп. распределённая нагрузка, кг/м²',input.extra))
+    :field('area',areaLabel,input.area):flat
+    ?fields(field('length','Длина помещения, м',input.length),field('width','Ширина помещения, м',input.width),field('drop','Опускание потолка, мм',input.drop),field('extra','Доп. распределённая нагрузка, кг/м²',input.extra),select('slab','Перекрытие',input.slab,supportOptions),hanger)
     :fields(select('widthMode','Исходные замеры',input.widthMode,[['length','Длина и высота'],['area','Площадь до вычета и высота']]),
       width?field('area',areaLabel,input.area):field('length','Длина, м',input.length),field('height','Высота, м',input.height));
   const layerLabels=flat?['1 слой · П 112.1','2 слоя · П 112.2']:input.kind==='partition'
     ?['По 1 слою с каждой стороны','По 2 слоя с каждой стороны']:['1 слой с одной стороны','2 слоя с одной стороны'];
   const layers='<h3>Обшивка</h3><div class="switch">'+layerLabels.map((label,i)=>button('layer',label,String(i+1),input.layers===i+1)).join('')+'</div>';
-  const stock=fields(select('board','КНАУФ-лист ГСП-А, 12,5 мм',input.board,[[2500,'2500 × 1200 мм'],[2000,'2000 × 1200 мм']]),
+  const stock=fields(select('board','Размер листа, мм',input.board,[2000,2500,2700,3000].map(size=>[size,size+' × 1200 мм'])),
     ...(flat?[select('ceilingStock','Длина заготовки ПП, мм',input.ceilingStock,lengths)]:[
       select('section','Ширина ПС / ПН, мм',input.section,options([50,75,100])),
-      select('step','Шаг стоек, мм',input.step,options([400,600])),
+      select('step','Шаг стоек, мм',input.step,options([300,400,600])),
+      select('steel','Толщина стали ПС, мм',input.steel??0.6,[[0.6,'0,6'],[0.7,'0,7']]),
+      select('boardType','Тип листа 12,5 мм',input.boardType??'standard',[['standard','ГСП-А'],['sapphire','Сапфир']]),
       select('guide','Длина заготовки ПН, мм',input.guide,lengths),
-      select('stud','Длина заготовки ПС, мм',input.stud,lengths)]));
+      select('stud','Длина заготовки ПС, мм',input.stud,studLengths)]));
   const sideOptions=[['wall','Примыкание к стене'],['free','Свободный край']];
   const joints=fields(select('left','Левый край',input.left,sideOptions),select('right','Правый край',input.right,sideOptions));
   const mounts=Object.entries({floor:'Пол',top:'Потолок',left:'Левая стена',right:'Правая стена'}).map(([key,label])=>{
@@ -91,14 +100,14 @@ function renderEditor(){
       select('mount.'+key+'.fixing','Крепёж профиля',mount.fixing,fixOptions));
   }).join('');
   const top=detail('Размер верхней части нониуса',
-    '<p class="note">Автоподбор проверяет вариант 400 мм. Для другой верхней детали КНАУФ (200–1000 мм, шаг 100 мм) задайте длину и документированный рабочий диапазон до верхнего уровня каркаса.</p>'
+    '<p class="note">Автоподбор проверяет прямой универсальный подвес и документированный диапазон нониуса 400 мм. Для другой верхней детали КНАУФ (200–1000 мм, шаг 100 мм) задайте длину и документированный рабочий диапазон до верхнего уровня каркаса.</p>'
     +fields(field('topLength','Длина верхней детали, мм',input.topLength),field('topMin','Нижняя граница, мм',input.topMin),field('topMax','Верхняя граница, мм',input.topMax)));
-  editor.innerHTML='<div class="editor-head"><div><h2>'+esc(flat?'Потолок на нониус-подвесах':kinds[input.kind])+'</h2><span class="badge">КНАУФ '+esc(system(input))+'</span></div><div class="actions">'
+  editor.innerHTML='<div class="editor-head"><div><h2>'+esc(flat?'Подвесной потолок П 112':kinds[input.kind])+'</h2><span class="badge">КНАУФ '+esc(system(input))+'</span></div><div class="actions">'
     +button('duplicate','Дублировать')+button('remove','Удалить','',undefined,'danger')+'</div></div>'
     +'<div class="fields">'+field('name','Название конструкции',input.name,'text')+'</div>'+modes+dimensions
     +(flat&&!modeArea?'<p class="note">Опускание измеряется от нижней поверхности перекрытия до лицевой поверхности готового потолка.</p>':'')
     +'<div class="details-block">'+layers+stock+'</div>'
-    +(flat?(modeArea?'':top):joints+(modeArea?'':detail('Двери и окна'+(input.openings.length?' · '+input.openings.length:''),openingEditor(input))+detail('Основания и крепления',mounts)));
+    +(flat?top:joints+(modeArea?'':detail('Двери и окна'+(input.openings.length?' · '+input.openings.length:''),openingEditor(input))+detail('Основания и крепления',mounts)));
   reopen(editor,details);
 }
 
@@ -117,7 +126,7 @@ function renderResults(){
   const {results,data}=assess();
   const selected=results.find(item=>item.input.id===state.active);
   const resultOpen=opened(result), rowsRoot=element('purchaseRows'), rowsOpen=opened(rowsRoot);
-  result.innerHTML=selected?renderResult(selected,state.settings,selection)+cuts(data,selected.input.id):'<p class="note">Добавьте конструкцию, чтобы получить схему и ведомость.</p>';
+  result.innerHTML=selected?renderResult(selected,state.settings,selection)+'<p class="note">Карта ниже показывает заготовки из общего раскроя объекта, включая совместное использование остатков. Таблица выше — самостоятельный заказ этой конструкции.</p>'+cuts(data,selected.input.id):'<p class="note">Добавьте конструкцию, чтобы получить схему и ведомость.</p>';
   rowsRoot.innerHTML=(data.partial?'<p class="notice">Ведомость объекта частичная. Проверьте замечания в расчётах конструкций.</p>':'')
     +table(data.rows)
     +(data.estimates.length?'<h3>Ориентир по конструкциям без замеров</h3>'+table(data.estimates):'')
@@ -141,7 +150,7 @@ function updateValue(target:HTMLInputElement|HTMLSelectElement){
     const opening=input.openings[Number(index)];
     if(opening) Object.assign(opening,{[property]:target instanceof HTMLInputElement&&target.type==='checkbox'?target.checked:target.value});
   } else if(input){
-    const numeric=['board','section','step','guide','stud','ceilingStock'].includes(key);
+    const numeric=['board','section','step','guide','stud','ceilingStock','steel'].includes(key);
     Object.assign(input,{[key]:numeric?Number(target.value):target.value});
   }
   persist();
@@ -202,6 +211,10 @@ document.addEventListener('click',event=>{
     state.items.splice(index,1);state.active=state.items[Math.min(index,state.items.length-1)]?.id??'';
   } else if(act==='mode'&&input)input.mode=value as Input['mode'];
   else if(act==='layer'&&input)input.layers=Number(value);
+  else if(act==='alternative'&&input){
+    const choice=calculate(input).alternative;
+    if(choice)Object.assign(input,{section:choice.section,step:choice.step,steel:choice.steel,boardType:choice.boardType,layers:choice.layers});
+  }
   else if(act==='add-opening'&&input)input.openings.push(defaultOpening());
   else if(act==='remove-opening'&&input)input.openings.splice(Number(value),1);
   else if(act==='plan'){selection=value;renderResults();return;}

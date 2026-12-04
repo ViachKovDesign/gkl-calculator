@@ -59,7 +59,7 @@ function plan(result: Result, selection: string) {
     +'<rect width="'+width+'" height="'+height+'" fill="#f2f6ed" stroke="#496551" stroke-width="'+stroke+'"/>'
     +(holes?'<g mask="url(#'+maskId+')">':'<g>')+parts+'</g>'+lines+marks+'</svg></div>'
     +'<div class="legend"><b>'+fmt(width)+' × '+fmt(height)+' мм</b>'
-    +(upright?'<span><i class="swatch" style="background:#136b5b"></i>стойки</span><span><i class="swatch" style="background:#99542a"></i>UA</span><span>Контур листа и вырез показаны на слое</span>'
+    +(upright?'<span><i class="swatch" style="background:#136b5b"></i>стойки</span><span><i class="swatch" style="background:#99542a"></i>UA</span><span><i class="swatch" style="background:#802a83"></i>стыки ПС</span><span>Контур листа и вырез показаны на слое</span>'
       :'<span><i class="swatch" style="background:#136b5b"></i>основные ПП</span><span><i class="swatch" style="background:#375f97"></i>несущие ПП и пересечения</span><span><i class="swatch" style="background:#a73f23"></i>подвесы</span><span><i class="swatch" style="background:#802a83"></i>стыки ПП</span>')
     +'</div></details>';
 }
@@ -93,6 +93,8 @@ export function renderResult(result: Result, settings: Settings, selection: stri
   return '<div class="section-head"><div><h2>'+esc(result.input.name)+'</h2><span class="badge">КНАУФ '+esc(result.code)+'</span></div></div>'
     +(result.area?'<div class="metrics">'+metric('Площадь конструкции',result.area)+metric('После вычета проёмов',result.net)+metric('Обшивка всех сторон и слоёв',result.skin)+'</div>':'')
     +(result.width?'<p class="note">Размер плоскости '+fmt(result.width/1000)+' × '+fmt(result.height/1000)+' м'+(result.returns?' · откосы '+fmt(result.returns)+' м²':'')+'</p>':'')
-    +notices+result.notes.map(text=>'<p class="note">'+esc(text)+'</p>').join('')
+    +notices+(result.alternative?'<p class="note">Табличный вариант: '+esc(result.alternative.label)
+    +'</p><button class="button" type="button" data-action="alternative">Пересчитать по табличной конфигурации</button>':'')
+    +result.notes.map(text=>'<p class="note">'+esc(text)+'</p>').join('')
     +plan(result,selection)+stats(result)+table(result.input.mode==='area'?own.estimates:own.rows);
 }

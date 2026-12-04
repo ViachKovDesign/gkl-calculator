@@ -1,11 +1,11 @@
 export interface Rect { x: number; y: number; w: number; h: number }
 export interface SheetPiece extends Rect {
-  id: string; owner: string; face: number; layer: number; stock: number; across: boolean;
+  id: string; owner: string; face: number; layer: number; stock: number; across: boolean; material?: string;
   notches: Rect[];
 }
 export interface ProfilePiece { id: string; owner: string; material: string; stock: number; length: number }
 export interface SheetPlacement { piece: SheetPiece; box: Rect; factory: string[] }
-export interface SheetBin { number: number; stock: number; cuts: SheetPlacement[]; free: Rect[] }
+export interface SheetBin { number: number; stock: number; material?: string; cuts: SheetPlacement[]; free: Rect[] }
 export interface ProfileBin { number: number; material: string; stock: number; cuts: ProfilePiece[]; free: number }
 
 export function divide(total: number, max: number, offset = 0): number[] {
@@ -56,7 +56,7 @@ export function packSheets(pieces: SheetPiece[]) {
     if (width > 1200 || height > piece.stock) throw new RangeError(piece.id);
     let best: { bin: SheetBin; free: Rect; waste: number } | undefined;
     for (const bin of bins) {
-      if (bin.stock !== piece.stock) continue;
+      if (bin.stock !== piece.stock || bin.material !== piece.material) continue;
       for (const free of bin.free) {
         if (free.w < width || free.h < height) continue;
         const waste = free.w * free.h - width * height;
@@ -65,7 +65,7 @@ export function packSheets(pieces: SheetPiece[]) {
     }
     if (!best) {
       const free = {x:0,y:0,w:1200,h:piece.stock};
-      const bin = {number: bins.length + 1, stock: piece.stock, cuts: [], free: [free]};
+      const bin = {number: bins.length + 1, stock: piece.stock, material:piece.material, cuts: [], free: [free]};
       bins.push(bin);
       best = {bin, free, waste: 0};
     }

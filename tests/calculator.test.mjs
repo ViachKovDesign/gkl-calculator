@@ -58,35 +58,37 @@ test('Равная площадь, разные направляющие; при
   assert.equal(named(order(estimate).estimates,'2500').qty,16);
 });
 test('П 112.1, 4 × 3, опускание 470 мм, 13,4 кг/м²',()=>{
-  // 5 основных линий на ширине 3 м, по 5 подвесов на длине 4 м.
+  // 4 основных линии: отступы по 100 мм и 3 пролёта по 933/934 мм.
+  // По 5 подвесов: отступы по 150 мм и 4 пролёта по 925 мм.
   // Обязательные оси несущих: 100, 1000, 2500, 3500, 3900 мм.
   // Разделение пролётов длиннее 500 мм добавляет 600, 1500, 2000, 3000 мм.
   const ceiling=build('ceiling');
   assert.equal(ceiling.issues.length,0);
-  assert.equal(ceiling.stats['Основные ПП (м)'],20);
+  assert.equal(ceiling.stats['Основные ПП (м)'],16);
   assert.equal(ceiling.stats['Несущие ПП (м)'],27);
-  assert.equal(ceiling.stats['Точки подвеса'],25);
-  assert.equal(ceiling.stats['Двухуровневые соединения'],45);
-  assert.equal(ceiling.stats['Продольные стыки'],5);
+  assert.equal(ceiling.stats['Точки подвеса'],20);
+  assert.equal(ceiling.stats['Двухуровневые соединения'],36);
+  assert.equal(ceiling.stats['Продольные стыки'],4);
   const {rows}=order(ceiling);
-  assert.equal(named(rows,'Нониус-шплинт').qty,50);
-  assert.equal(named(rows,'Анкер-клин').qty,25);
-  assert.equal(named(rows,'КНАУФ 400 мм').qty,25);
-  assert.equal(ceiling.stats['До верха основного ПП (мм)'],403.5);
+  assert.equal(named(rows,'Нониус-шплинт').qty,40);
+  assert.equal(named(rows,'Анкер-клин').qty,20);
+  assert.equal(named(rows,'КНАУФ 400 мм').qty,20);
+  assert.equal(ceiling.stats['До верхнего уровня основного ПП (мм)'],403.5);
 });
 test('П 112.1, 6 × 2, неизменная площадь и иной план; подбор по диапазону',()=>{
   const ceiling=build('ceiling',{length:'6',width:'2',drop:'520'});
   assert.equal(ceiling.area,12);
-  assert.equal(ceiling.stats['Основные ПП (м)'],24);
+  assert.equal(ceiling.stats['Основные ПП (м)'],18);
   assert.equal(ceiling.stats['Несущие ПП (м)'],26);
-  assert.equal(ceiling.stats['Точки подвеса'],28);
-  assert.equal(ceiling.stats['Двухуровневые соединения'],52);
-  assert.equal(ceiling.stats['Продольные стыки'],8);
-  assert.equal(named(order(ceiling).rows,'Анкер-клин').qty,28);
-  assert.equal(named(order(ceiling).rows,'Нониус-шплинт').qty,56);
-  assert.ok(ceiling.issues.some(issue=>issue.includes('Верхняя часть')));
+  assert.equal(ceiling.stats['Точки подвеса'],21);
+  assert.equal(ceiling.stats['Двухуровневые соединения'],39);
+  assert.equal(ceiling.stats['Продольные стыки'],6);
+  assert.equal(named(order(ceiling).rows,'Анкер-клин').qty,21);
+  assert.ok(!named(order(ceiling).rows,'Нониус-шплинт'));
+  assert.ok(ceiling.issues.some(issue=>issue.includes('паспортный диапазон')));
   const manual=build('ceiling',{length:'6',width:'2',drop:'520',topLength:'500',topMin:'450',topMax:'550'});
-  assert.equal(named(order(manual).rows,'КНАУФ 500 мм').qty,28);
+  assert.equal(named(order(manual).rows,'КНАУФ 500 мм').qty,21);
+  assert.equal(named(order(manual).rows,'Нониус-шплинт').qty,42);
 });
 test('П 112: нагрузка меняет шаг подвесов, два слоя меняют высоту',()=>{
   assert.equal(ceilingGrid(1,0).hangerStep,1050);
@@ -109,10 +111,11 @@ test('Оба листа и три длины профилей, короткая 
     assert.ok(sheets.every(bin=>bin.cuts.every(cut=>cut.box.x+cut.box.w<=1200&&cut.box.y+cut.box.h<=board)));
   }
   const short=build('partition',{stud:2000});
-  assert.ok(short.issues.some(issue=>issue.includes('2490')));
-  assert.ok(!named(order(short).rows,'КНАУФ-профиль ПС'));
-  assert.ok(build('lining',{section:50}).issues.some(issue=>issue.includes('С 625')));
-  assert.ok(build('partition',{section:50,height:'3'}).issues.some(issue=>issue.includes('Высота')));
+  assert.equal(short.stats['Для цельной стойки выбрана заготовка ПС (мм)'],2500);
+  assert.ok(named(order(short).rows,'КНАУФ-профиль ПС'));
+  assert.ok(build('lining',{section:50}).issues.some(issue=>issue.includes('таблице высот')));
+  assert.equal(build('partition',{section:50,height:'3'}).stats['Допустимая высота по таблице (мм)'],3000);
+  assert.ok(build('partition',{section:50,height:'3.001'}).issues.some(issue=>issue.includes('Высота')));
 });
 test('Невозможный проём и крепёж в смешанные основания',()=>{
   const result=build('partition',{openings:[{...opening,x:'4,2'}],mounts:{
@@ -138,4 +141,88 @@ test('Общие отрезки и обрезки учитываются оди�
   assert.equal(named(both.rows,'КНАУФ-лист').buy,2);
   assert.equal(named(both.rows,'Дихтунгсбанд').buy,30);
   assert.equal(named(order(build('lining')).rows,'КНАУФ-профиль ПС').buy,10);
+});
+
+
+test('Вся зона перекрытия горизонтальных швов выдерживает смещение 400 мм',()=>{
+  for(const height of ['2.7','6','8','10']){
+    const result=build('partition',{length:'2',height,layers:2,section:100,step:300,steel:0.7,boardType:'sapphire',stud:4000});
+    for(const a of result.sheets.filter(piece=>piece.layer===1&&piece.y>10)){
+      for(const b of result.sheets.filter(piece=>piece.layer===2&&piece.y>10&&piece.face===a.face)){
+        if(a.x<b.x+b.w&&b.x<a.x+a.w)assert.ok(Math.abs(a.y-b.y)>=400);
+      }
+    }
+  }
+});
+test('Вставки ПН есть у однослойных стен с поперечным стыком',()=>{
+  for(const kind of ['partition','lining']){
+    const base={length:'4',height:'2.75'};
+    assert.ok(build(kind,base).stats['Вставки ПН, шт.']>0);
+    assert.equal(build(kind,{...base,layers:2}).stats['Вставки ПН, шт.'],0);
+    assert.equal(build(kind,{...base,board:3000}).stats['Вставки ПН, шт.'],0);
+  }
+});
+test('Опускание 120–900 мм: прямой, нониус и непроверенные рабочие диапазоны',()=>{
+  const results=[120,200,300,500,600,900].map(drop=>build('ceiling',{drop:String(drop)}));
+  assert.deepEqual(results.map(result=>result.stats['До верхнего уровня основного ПП (мм)']),[53.5,133.5,233.5,433.5,533.5,833.5]);
+  assert.ok(named(order(results[0]).rows,'Подвес прямой универсальный'));
+  assert.ok(named(order(results[3]).rows,'КНАУФ 400 мм'));
+  for(const i of [1,2,4,5])assert.ok(results[i].issues.some(issue=>issue.includes('паспортный диапазон')));
+  assert.ok(build('ceiling',{drop:'120',hanger:'nonius'}).issues.length);
+  assert.ok(build('ceiling',{drop:'500',hanger:'direct'}).issues.length);
+  const quick=build('ceiling',{mode:'area',area:'100',perimeter:'40',drop:'500'});
+  const {estimates}=order(quick);
+  assert.equal(named(estimates,'Анкер-клин').qty,130);
+  assert.equal(named(estimates,'КНАУФ 400 мм').qty,130);
+  assert.equal(named(estimates,'Нониус-шплинт').qty,260);
+  assert.equal(named(estimates,'Лента разделительная').qty,40);
+  assert.equal(named(order(build('lining',{mode:'area',area:'11'})).estimates,'Дюбель-гвоздь').qty,17.6);
+});
+test('Высоты, предложение альтернативы и материалы насадки ПС',()=>{
+  const options={length:'2.4',layers:2,section:100,step:300,steel:0.7,boardType:'sapphire',stud:4000};
+  for(const height of ['3.2','4','6','8','10']){
+    const r=build('partition',{...options,height});
+    const studs=r.profiles.filter(part=>part.material.includes('ПС'));
+    assert.equal(r.issues.length,0);
+    assert.equal(r.stats['Допустимая высота по таблице (мм)'],10000);
+    const axes=r.stats['Оси с учётом швов и проёмов'];
+    assert.equal(axes,9);
+    assert.equal(studs.reduce((sum,part)=>sum+part.length,0),axes*(Number(height)*1000-10)+1000*r.points.length);
+    const counts=new Map();
+    for(const point of r.points)counts.set(point.y,(counts.get(point.y)??0)+1);
+    assert.ok([...counts.values()].every(count=>count<=Math.floor(axes/5)));
+    if(Number(height)>4)assert.ok(r.points.length>=axes);
+    else assert.equal(r.points.length,0);
+  }
+  const tall=build('partition',{height:'10'});
+  assert.equal(tall.alternative.boardType,'sapphire');
+  assert.ok(tall.sheets.length);
+  assert.ok(!tall.profiles.length);
+  const lining=build('lining',{height:'10'});
+  assert.ok(lining.issues.some(issue=>issue.includes('С 623')));
+});
+test('П 112.1 на 100 м²: метраж, заготовки, проверка каждой карты реза',()=>{
+  for(const [stock,quantity,joints] of [[3000,116,93],[4000,88,62]]){
+    const r=build('ceiling',{length:'10',width:'10',drop:'500',ceilingStock:stock});
+    const p=order(r);
+    assert.equal(r.issues.length,0);
+    assert.equal(r.stats['Полезный метраж ПП (м)'],310);
+    assert.equal(r.stats['Точки подвеса'],120);
+    assert.equal(r.stats['Двухуровневые соединения'],210);
+    assert.equal(r.stats['Продольные стыки'],joints);
+    assert.equal(p.profiles.length,quantity);
+    assert.equal(p.profiles.flatMap(bin=>bin.cuts).length,r.profiles.length);
+    for(const bin of p.profiles)assert.equal(bin.cuts.reduce((sum,part)=>sum+part.length,0)+bin.free,stock);
+  }
+});
+test('Геометрия комнаты и закупка по четырём вариантам',()=>{
+  for(const [layers,lined,expected] of [[1,false,24],[2,false,35],[1,true,49],[2,true,58]]){
+    const ceiling=build('ceiling',{length:'7.5',width:'5',drop:'500'});
+    const partitions=Array.from({length:2},()=>build('partition',{length:'2',height:'2.7',right:'free',layers}));
+    const walls=lined?[5,7.5,5,7.5].map(length=>build('lining',{length:String(length),height:'2.7'})):[];
+    assert.equal(ceiling.area,37.5);
+    assert.equal(partitions.reduce((sum,wall)=>sum+wall.skin,0),layers===1?21.6:43.2);
+    assert.equal(walls.reduce((sum,wall)=>sum+wall.area,0),lined?67.5:0);
+    assert.equal(named(order(ceiling,...partitions,...walls).rows,'КНАУФ-лист').buy,expected);
+  }
 });
